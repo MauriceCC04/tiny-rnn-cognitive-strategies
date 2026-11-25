@@ -2,9 +2,12 @@
 
 **Status:** The two specified GRUs have now been trained on a Mac with the
 authors' model/trainer, and the 190-block reversal trace has been reproduced
-from the uploaded score arrays. This is a reproduction of the **released
-procedure**, not a demonstrated numerical identity with the paper's
-unreleased trained weights. Fig. 1e and Fig. 3c remain outstanding.
+from the uploaded score arrays. The resulting 40 GRU points match the
+**published PDF's vector plot** to a maximum difference of 0.000023 in
+choice probability. This establishes a numerical reproduction of the
+*rendered Fig. 1f left* to its plotting precision; the original raw figure
+array and trained weights have not been released. Fig. 1e and Fig. 3c
+remain outstanding.
 
 ## Inputs and identities
 
@@ -58,17 +61,36 @@ models' training sets, 20 in validation, and 19 in testing. The panel
 illustrates the fitted models' behavior; the independent held-out performance
 claim belongs to the full nested cross-validation in Fig. 1e.
 
-The figure closely resembles the published Fig. 1f left visually, including
-the time course of the reversal and the model's positive late offset. The
-published article does not provide the 40 numerical plotted GRU probabilities
-or its trained checkpoint weights, so we cannot establish an *exact numerical
-match* to the published blue curve. Different PyTorch/runtime versions can
-also change a local fit despite matching configuration, splits and seed.
+### Numerical check against the published figure
+
+The attached article PDF contains the actual 40-vertex gray and blue paths
+and the 80-vertex gray confidence band for Fig. 1f left. We identified them
+by panel position, colour and vertex count, and converted their y-coordinates
+to choice probabilities using the
+**panel's own vector y-axis endpoints**, independently of our observed or
+GRU values. The paper's gray path matches our original-MAT observed values
+with maximum absolute difference **0.0000146**; both edges of its 95% band
+match our computed interval with maximum difference **0.0000267**. The published blue path
+matches the locally refitted GRU's 40 values with mean absolute difference
+**0.00000941** and maximum absolute difference **0.0000222**. This verifies
+the published plotted panel numerically to the precision permitted by its
+PDF vector geometry; the nonzero differences are consistent with line and
+axis coordinate rounding in the PDF. The original underlying 40-point
+source data and trained weights are not available, so weight identity and
+bit-for-bit equality of unpublished numerical arrays cannot be established.
+
+The check is independently reproducible with
+[`compare_fig1f_paper_pdf.py`](../scripts/compare_fig1f_paper_pdf.py), the
+attached article PDF and our archived Fig. 1f CSV; PyMuPDF is needed to
+read the vector paths. The exact PDF used has SHA-256
+`dd14b0020796c4086cb9e402659494777b33ec11b914ebb9b57624204d1b3544`.
 
 ## Files and provenance
 
 - [Verified 40-point data](data/paper_fig1f_author_190.csv) and
   [machine-readable values](data/paper_fig1f_author_190.json).
+- [40-point PDF vector comparison](data/paper_fig1f_pdf_vector_comparison.csv)
+  and [error summary](data/paper_fig1f_pdf_vector_comparison.json).
 - [Figure](figures/paper_fig1f_author_190.svg), labelled as a local fit
   using the authors' code.
 - Original score SHA-256: V

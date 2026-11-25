@@ -1,0 +1,31 @@
+{
+  "status": "approximate vector coordinate comparison of rendered Fig. 1f left",
+  "paper_pdf_filename": "01-jin.pdf",
+  "paper_pdf_sha256": "dd14b0020796c4086cb9e402659494777b33ec11b914ebb9b57624204d1b3544",
+  "n_points": 40,
+  "n_blocks": 190,
+  "calibration": "0-to-1 y-axis endpoints extracted from page 2 vector drawing",
+  "fig1f_measures": {
+    "observed": {
+      "mae": 7.258949423753075e-06,
+      "max_absolute_difference": 1.4503395452059031e-05,
+      "bias_local_minus_rendered": -3.887945937960241e-06
+    },
+    "gru": {
+      "mae": 9.400534018459695e-06,
+      "max_absolute_difference": 2.2138298285789837e-05,
+      "bias_local_minus_rendered": -7.2200429437965785e-06
+    },
+    "ci_low": {
+      "mae": 1.0524626172781284e-05,
+      "max_absolute_difference": 2.6605532289364353e-05,
+      "bias_local_minus_rendered": 1.798386668210375e-06
+    },
+    "ci_high": {
+      "mae": 9.480219344036589e-06,
+      "max_absolute_difference": 2.414855494592416e-05,
+      "bias_local_minus_rendered": -4.279503247309191e-06
+    }
+  },
+  "limits": "PDF vector path coordinates are rounded; original numerical figure data and trained weights have not been provided."
+}
