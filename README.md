@@ -116,6 +116,26 @@ train/test splits or reproduce the paper's ten-round nested cross-validation.
 This comparison is exploratory; do not use its test results to adjust the
 fitting settings and then present the same held-out blocks as fresh evidence.
 
+## Additional free-running behavioral simulations
+
+With the existing fitted models and results from both monkeys available, run
+the Q-learning, one-unit GRU, and two-unit GRU policies in the same simulated
+reversal blocks and compare them to observed reversal adaptation and
+reward-conditioned choice repetition:
+
+```bash
+python -m monkey_reversal.behavioral_simulations \
+    --data-dir data/bartolo-monkey \
+    --v-run results/monkey-v-long --w-run results/monkey-w \
+    --output results/behavioral-simulations \
+    --rollouts 200 --bootstrap 4000 --seed 2026
+```
+
+The report [Additional behavioral simulations](reports/additional_behavioral_simulations.md)
+explains the results, the conditional block-bootstrap intervals, and their
+limits. The script uses saved checkpoints; it does not fit new models or need
+PyTorch at simulation time.
+
 ## Provenance
 
 The implementation here is written for this project. Its MAT column mapping,
