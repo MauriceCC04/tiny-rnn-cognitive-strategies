@@ -138,3 +138,9 @@ I will start by focusing on Monkey reversal learning, can target: Fig. 1e–f (p
 | Four-option drifting bandit | 975 human participants in the Bahrami dataset; 57 were excluded during preprocessing |
 | Original two-stage task | 1,961 human participants (Gillan dataset) |
 
+recap:
+Fitted the tiny RNN to monkey reversal learning choices (bartolo, monkeys are V and W. The RNN learned to predict the recorded choices from earlier choices and rewards. Tested those predictions on held out blocks, then ran the fitted two unit RNN on a simulated reversal task. Feeding its own sampled choices and newly sampled rewards back into it. Did not model the data set's neural recordings
+Comparison: GRUs versus one Q learning baseline
+Eval: One train/test/val split per monkey
+Reversal plot: SImulations based on 16 held out V and 14 W blocks
+On my held out pslit, the 2 unit GRU had lower choice prediction error than Q learning for both monkies. This suports the results.
