@@ -86,3 +86,41 @@ After the GRU, a **linear readout** computes one score for each action, and **so
 - The main contribution combines better held-out choice prediction with a way to formulate and test specific hypotheses about learning and choice. The authors check several discovered effects with targeted tests and by adding RNN-inspired mechanisms to classical models.
 - A small number of evolving state variables does **not** mean a model has few fitted parameters or that its units correspond directly to neurons.
 - RNNs can need substantial data, and their interpretability and dimensionality estimates depend on model architecture and training. Predicting behavior and proposing a cognitive mechanism do not, by themselves, demonstrate its neural implementation.
+
+
+More stuff misc:
+
+Previous action, previous state, previous reward → GRU updates its hidden state → linear output → softmax → probabilities of the next actions.
+
+At trial \(t\), the hidden state \(h_t\) summarizes the relevant past. Its size \(d\) is the number of RNN units. The model predicts the next choice from \(h_t\), then uses the observed action, state and reward to update its state for the following trial. It is trained to predict the subject’s choices, not to maximize rewards itself.
+
+A GRU makes the update through three operations:
+1. A reset gate controls how much of the old state enters a proposed new state.
+2. A candidate state combines that selected history with the latest trial information.
+3. An update gate blends the candidate with the old state: \(h_t=z_t h_{t-1}+(1-z_t)\tilde h_t\).
+
+Six tasks in eight datasets
+| Task | What changes, or what must be learned? |
+|---|---|
+| Two-action reversal learning | Which action is more likely to pay off switches unexpectedly. |
+| Animal two-stage task | Actions usually, but not always, lead to particular states; the rewarding state changes. |
+| Transition-reversal two-stage task | Both the rewarding state and the action-to-state mapping can switch. |
+| Human three-armed reversal learning | Participants learn among three options as reward probabilities change. |
+| Human four-armed drifting bandit | The rewards associated with four options drift over time. |
+| Human original two-stage task | Participants choose at both stages while second-stage reward probabilities drift. |
+
+Results/Figures:
+Small RNNs outperform classical models in animal datasets, two unit network performs well in reversal and two stage task, four unit network performs best in transition reversal task.
+Fitted networks reproduce familiar behavioral summaries
+
+Flexible RNN needs considerable data → train larger teacher on many subjects
+Knowledge distillation:
+Subject identity: input → train small student to match teacher’s choice probabilities for one subject
+
+One hidden variable and two choices → network state expressed as logit: Preference of A_1 over A_2 → phase portrait: plot current preference against change in preference
+
+More units: single preference does not describe the whole state, plot two dimensional state update arrows and use dynamical regression to summarize updates.
+
+Comparing with an AI agent: train larger RNN agent to earn rewards, learn dynamics resemble bayesian strategy more than model based RL
+
+Behavioral dimensionality is the smallest number of changing variables a model needs to retain from the past to predict future choices well. Adding units stops improving → evidence that behavior is low dimensional
