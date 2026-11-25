@@ -1,0 +1,95 @@
+# Monkey reversal learning: first reproduction milestone
+
+This project implements a focused subset of Li Ji-An, Marcus K. Benna and
+Marcelo G. Mattar, *Discovering cognitive strategies with tiny recurrent neural
+networks*, Nature 644, 993–1001 (2025),
+[doi:10.1038/s41586-025-09142-4](https://doi.org/10.1038/s41586-025-09142-4).
+The model predicts an individual monkey's next choice from preceding choices
+and rewards. It is **not** trained to maximize rewards.
+
+## Data and setup
+
+The Bartolo and Averbeck dataset is available at
+[Mendeley Data, version 1](https://doi.org/10.17632/p7ft2bvphx.1). This
+repository contains the original MAT sessions in `data/bartolo-monkey/`.
+They contain neural data too, but this implementation reads **only the Y
+behavioral matrix**. To reproduce the source paper's preprocessing, it takes
+completed 80-trial blocks with IDs 1–24; uses column 0 (chosen image) for
+object blocks and column 1 (chosen location) for location blocks; uses column 2
+for reward; and keeps zero-based trials 10 through 69. The choice and reward
+must be encoded as 0 or 1. Each retained block starts with zero hidden state.
+
+```bash
+python -m venv .venv
+# Activate .venv with your shell's activation command.
+python -m pip install -e .
+python -m monkey_reversal --data-dir data/bartolo-monkey --monkey V \
+    --output results/monkey-v --seed 0
+```
+
+The run fits one two-value Q-learning baseline, a one-unit **switching GRU**
+(four possible action/reward inputs select recurrent weights), and a two-unit
+vanilla GRU. `python -m monkey_reversal --help` lists settings. The trial-
+averaged negative log-likelihood (NLL) is measured on held-out blocks, and
+the phase portrait plots logit change after each of four possible inputs.
+Output includes `split.json`, `metrics.json`, `reversal_curve.json`, saved GRU
+checkpoints, and three PNG figures under `results/monkey-v/`.
+Results are ignored by Git.
+
+To check the software before using actual data:
+
+```bash
+python -m monkey_reversal --demo --output results/demo
+python -m unittest discover -s tests -v
+```
+
+`--demo` generates **synthetic** choices from a Q-learning agent in a reversal
+task. Its scores and figures are a software check, **not a reproduction of the
+paper's animal results**. Use `--models q` to run only the baseline.
+
+## Models and evaluation
+
+At retained trial `t`, a zero-initialized hidden state predicts the action:
+
+```text
+previous action + previous state (= action) + previous reward
+  -> GRU memory h[t] -> linear readout -> two choice scores -> softmax
+```
+
+Only observations through `t-1` can affect prediction at `t`. The GRU is fit
+by cross-entropy (mean NLL per choice); Q-learning is fit by maximum
+likelihood. Both use the **same** whole-block train/validation/test split.
+Training may use training data and validation for early stopping/model
+selection; the test split is evaluated after fitting. The one-unit switching
+GRU follows Methods Eq. (2); the two-unit vanilla GRU follows Eq. (1); the
+two-value Q-learning update follows Eq. (8). The selected GRU has more fitted
+parameters than its number of changing hidden variables.
+
+This first milestone uses **one** seeded 70/15/15 block split within each
+session, rather than the paper's ten-round nested cross-validation. The NLL
+bar chart is a reduced analogue of Fig. 1e, not the paper's group mean or
+uncertainty estimate. The one-unit phase portrait is a reduced analogue of
+Fig. 3c; inspect its shape before attributing any specific mechanism to the
+monkey. The reversal plot is a reduced analogue of Fig. 1f: the fitted GRU
+(or Q-learning, when run alone) chooses freely in a simulated 70/30 reward
+task with held-out blocks' reversal times. Animal data are shown beside the
+simulation, and the shaded intervals bootstrap over held-out blocks. Neither
+animal choices nor outcomes are fed to the simulated policy. Full nested
+validation, both monkeys, and a comparison with the paper's published
+uncertainty estimates are later steps.
+
+The first executed Q-learning run on monkey V (seed 0) is recorded in
+[`reports/first_baseline.md`](reports/first_baseline.md). The GRU comparison
+needs an environment where PyTorch can be installed; it has not yet been
+executed in the author's data in this first milestone.
+
+## Provenance
+
+The implementation here is written for this project. Its MAT column mapping,
+filtering, and block truncation follow the authors'
+[`BartoloMonkeyDataset.py`](https://github.com/jil095/tinyRNN/blob/main/datasets/BartoloMonkeyDataset.py),
+and the architecture choices follow the paper's Methods and the authors'
+[`exp_monkeyV_minimal.py`](https://github.com/jil095/tinyRNN/blob/main/training_experiments/exp_monkeyV_minimal.py).
+The author repository uses nested cross-validation for the full result; no
+trained weights or figure files from it are copied here. Cite the paper and
+Bartolo and Averbeck's dataset when showing results.
