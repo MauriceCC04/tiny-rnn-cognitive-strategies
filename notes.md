@@ -129,4 +129,12 @@ Behavioral dimensionality is the smallest number of changing variables a model n
 Beginning the project code:
 I will start by focusing on Monkey reversal learning, can target: Fig. 1e–f (prediction and reversal behavior), Fig. 3b–c (interpretable dynamics)
 
-I use bartolo monkey data like the authors used
+| Task | Data |
+|---|---|
+| Reversal learning | 2 monkeys (Bartolo dataset) and 10 mice (Akam dataset) |
+| Two-stage learning | 4 rats (Miller dataset) and 10 mice (Akam dataset) |
+| Transition-reversal two-stage learning | 17 mice (Akam dataset) |
+| Three-option reversal learning | 1,010 human participants (Suthaharan dataset) |
+| Four-option drifting bandit | 975 human participants in the Bahrami dataset; 57 were excluded during preprocessing |
+| Original two-stage task | 1,961 human participants (Gillan dataset) |
+
