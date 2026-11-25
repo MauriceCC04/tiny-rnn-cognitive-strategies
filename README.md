@@ -80,8 +80,10 @@ uncertainty estimates are later steps.
 
 The initial Q-learning check is recorded in
 [`reports/first_baseline.md`](reports/first_baseline.md). The first real-data
-GRU comparison, including the longer fit, simulation results, and evaluation
-limits, is in [`reports/monkey_v_first_gru_run.md`](reports/monkey_v_first_gru_run.md).
+GRU comparisons for both monkeys, including the longer V fit, simulation
+results, and evaluation limits, are in
+[`reports/monkey_v_first_gru_run.md`](reports/monkey_v_first_gru_run.md) and
+[`reports/monkey_w_first_gru_run.md`](reports/monkey_w_first_gru_run.md).
 
 ## Provenance
 

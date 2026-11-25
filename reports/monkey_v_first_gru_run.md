@@ -124,18 +124,17 @@ python -m monkey_reversal --data-dir data/bartolo-monkey --monkey V \
     --output results/monkey-v-long --seed 0 --epochs 2000 --patience 200
 ```
 
-For a subject-level follow-up using a fitting rule chosen before seeing
-monkey W test results, run the available monkey W sessions with the longer
-training settings:
+For a subject-level follow-up, the available monkey W sessions were run
+using the longer settings selected before seeing monkey W test results:
 
 ```bash
 python -m monkey_reversal --data-dir data/bartolo-monkey --monkey W \
     --output results/monkey-w --seed 0 --epochs 2000 --patience 200
 ```
 
-Report its Q-learning and GRU test NLL separately from monkey V, and
-inspect the new validation curves. A later multi-split or nested
-cross-validation evaluation on both monkeys can supply uncertainty for
-a stronger Fig. 1e-style comparison. Keep the originally inspected monkey V
-split labelled exploratory. Raw run outputs and figures are ignored by
-Git and remain in the user's `results/` directory.
+Monkey W's Q-learning and GRU test NLL, validation history, and reversal
+simulation are documented in [the monkey W report](monkey_w_first_gru_run.md).
+A later multi-split or nested cross-validation evaluation on both monkeys
+can supply uncertainty for a stronger Fig. 1e-style comparison. Keep the
+originally inspected monkey V split labelled exploratory. Raw run outputs
+and figures are ignored by Git and remain in the user's `results/` directory.
