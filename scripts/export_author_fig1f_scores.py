@@ -1,8 +1,9 @@
 """Export the exact author model instances referenced by Fig. 1f plotting code.
 
-Run after the pinned author code has finished `fig1f_diagonal_gru` for both
-monkeys. Uses their own model loader and `run_scores_for_each_model`, rather
-than converting checkpoints into this project's GRU implementation.
+Run after `train_author_fig1f_selected.py --run` or the full
+`fig1f_diagonal_gru` grid for both monkeys. Uses their own model loader and
+`run_scores_for_each_model`, rather than converting checkpoints into this
+project's GRU implementation.
 """
 
 import argparse
@@ -38,17 +39,24 @@ def main() -> None:
     for who, (exp, outer, inner, seed) in FIG1F_MODEL.items():
         config_folder = MODEL_SAVE_PATH / exp / MODEL_CONFIG
         summary_path = config_folder / "allfold_summary.pkl"
-        if not summary_path.is_file():
-            raise FileNotFoundError(f"Train the diagonal-readout GRU first: {summary_path}")
-        summary = joblib.load(summary_path)
         reference = f"{exp}/{MODEL_CONFIG}/outerfold{outer}_innerfold{inner}_seed{seed}"
-        normalized = summary["model_path"].astype(str).str.replace("\\", "/", regex=False)
-        rows = summary.loc[normalized == reference]
-        if len(rows) != 1:
-            raise ValueError(f"Expected exactly one trained author model for {reference}; got {len(rows)}")
+        if summary_path.is_file():
+            summary = joblib.load(summary_path)
+            normalized = summary["model_path"].astype(str).str.replace("\\", "/", regex=False)
+            rows = summary.loc[normalized == reference]
+            if len(rows) != 1:
+                raise ValueError(f"Expected one author model for {reference}; got {len(rows)}")
+            row = rows.iloc[0]
+        else:
+            selected_summary = config_folder / f"outerfold{outer}_innerfold{inner}_seed{seed}" / "temp_summary.pkl"
+            if not selected_summary.is_file():
+                raise FileNotFoundError(f"Train the selected original-code fold first: {selected_summary}")
+            row = joblib.load(selected_summary)
+            if str(row["model_path"]).replace("\\", "/") != reference:
+                raise ValueError(f"Selected summary is not the author model {reference}")
         saved = ANA_SAVE_PATH / reference / "total_scores.pkl"
         saved.parent.mkdir(parents=True, exist_ok=True)
-        result, _, _ = run_scores_for_each_model(rows.iloc[0], pointwise_loss=True,
+        result, _, _ = run_scores_for_each_model(row, pointwise_loss=True,
                                                   dataset_loading_every_time=True)
         joblib.dump(result, saved)
         print(f"Monkey {who}: saved author GRU scores at {saved}")

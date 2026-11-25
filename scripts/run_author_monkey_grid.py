@@ -58,8 +58,18 @@ def jobs(monkey: str, family: str, smoke: bool = False) -> list[tuple[dict, dict
         return [(common, {"rnn_type": ["GRU"], "hidden_dim": [2],
                           "readout_FC": [False], "l1_weight": [1e-4]})]
     if family == "fig1e_cognitive":
-        settings = {**common, "agent_type": "PRLCog", "behav_format": "cog_session",
-                    "cog_type": "MB0"}
+        # The authors specify a separate cognitive base config, without
+        # RNN-specific training keys (notably rnn_type and max_epoch_num).
+        settings = {
+            "dataset": "BartoloMonkey", "behav_format": "cog_session",
+            "behav_data_spec": common["behav_data_spec"],
+            "agent_type": "PRLCog", "cog_type": "MB0", "device": "cpu",
+            "outer_splits": common["outer_splits"],
+            "inner_splits": common["inner_splits"],
+            "seed_num": common["seed_num"],
+            "save_model_pass": "minimal", "training_diagnose": None,
+            "exp_folder": common["exp_folder"],
+        }
         return [(settings, {"cog_type": ["MB0"] if smoke else list(COGNITIVE_MODELS)})]
     raise ValueError(f"Unknown family {family}")
 

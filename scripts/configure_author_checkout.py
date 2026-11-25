@@ -56,9 +56,22 @@ def configure(author: Path, data: Path, outputs: Path) -> None:
             raise ValueError(f"Expected one live {key} assignment in {paths}")
         dest.mkdir(parents=True, exist_ok=True)
     paths.write_text(content)
+    # Original scoring unconditionally switches every RNN to CUDA. This
+    # portability adjustment keeps the author scoring procedure on Mac CPU;
+    # it never changes the model architecture, weights, or training settings.
+    analysis_path = author / "analyzing_experiments" / "analyzing.py"
+    analysis = analysis_path.read_text()
+    old = "config['device'] = 'cuda'"
+    new = "config['device'] = 'cuda' if __import__('torch').cuda.is_available() else 'cpu'"
+    if old in analysis:
+        if analysis.count(old) != 1:
+            raise ValueError(f"Expected a single author CUDA inference line in {analysis_path}")
+        analysis_path.write_text(analysis.replace(old, new))
+    elif new not in analysis:
+        raise ValueError(f"Cannot find the author CUDA inference line in {analysis_path}")
     print(f"Author data path: {data}")
     print(f"Author output path: {outputs}")
-    print("Checkout: pinned source code; local configuration files modified")
+    print("Checkout: pinned source code; local paths and Mac CPU inference modified")
 
 
 def main() -> None:

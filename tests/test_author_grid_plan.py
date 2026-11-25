@@ -31,6 +31,13 @@ class OriginalPaperGridChecks(unittest.TestCase):
         self.assertEqual(grid["readout_FC"], [False])
         self.assertEqual(grid["hidden_dim"], [2])
 
+    def test_cognitive_base_is_the_authors_separate_prl_config(self):
+        cog, _ = jobs("V", "fig1e_cognitive")[0]
+        self.assertEqual(cog["agent_type"], "PRLCog")
+        self.assertEqual(cog["behav_format"], "cog_session")
+        for rnn_key in ("rnn_type", "hidden_dim", "l1_weight", "max_epoch_num"):
+            self.assertNotIn(rnn_key, cog)
+
 
 if __name__ == "__main__":
     unittest.main()

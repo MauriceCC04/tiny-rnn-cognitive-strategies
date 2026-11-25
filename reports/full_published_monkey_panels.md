@@ -19,7 +19,10 @@ Sources: [paper, Methods and captions](https://doi.org/10.1038/s41586-025-09142-
 [original analysis and plotting](https://github.com/jil095/tinyRNN/blob/a8fc159a2b2d451be6756ae244b29b7d991aac1f/plotting_experiments/plotting_monkey.py).
 The scripts below *call* the authors' own training, scoring, selection and
 plotting functions. The Fig. 1f statistics converter is an independent
-implementation of the original `analyze_reversal_alignment` procedure.
+implementation of the original `analyze_reversal_alignment` procedure. For
+the Fig. 1f models, we select the **two author-specified folds** directly
+using the author's ten-outer/nine-inner split indices and original trainer;
+this skips the other 538 fits that contribute no model scores to this panel.
 
 ## A completed piece: the observed half of Fig. 1f
 
@@ -62,9 +65,12 @@ python -m pip freeze > results/paper-author-runs/requirements-resolved.txt
 ```
 
 The configure step checks all eight files and the author commit. It replaces
-the **local clone's** Windows-only data/output paths; it never changes the
-original GitHub project. Keep `results/paper-author-runs` on a disk with
-ample space; all model fits and their summaries are saved there.
+the **local clone's** Windows-only data/output paths and one CPU inference
+line: the author's score loader otherwise forces CUDA even on a Mac without
+CUDA. This portability change leaves the model and training mathematics
+unchanged. `git -C ../tinyRNN diff` shows exactly these local edits. Keep
+`results/paper-author-runs` on a disk with ample space; all model fits and
+their summaries are saved there.
 
 First run a small installation check; its `_smoke` output is kept separate
 from the published-protocol output:
@@ -74,8 +80,10 @@ python scripts/run_author_monkey_grid.py \
   --author ../tinyRNN --monkey V --family fig1f_diagonal_gru --smoke --run
 ```
 
-The full grid has **30 model configurations × 10 outer folds × 9 inner folds
-× 3 seeds = 8,100 training fits per monkey** (16,200 for both). It is a
+The full Fig. 1e grid has **29 model configurations × 10 outer folds × 9 inner
+folds × 3 seeds = 7,830 training fits per monkey** (15,660 for both). Running
+the entire separate Fig. 1f diagonal-readout grid would add 540 fits; the
+published Fig. 1f trace uses only **two** of these. The full Fig. 1e grid is a
 substantial CPU job on a Mac. The script first prints counts without running:
 
 ```bash
@@ -84,24 +92,25 @@ python scripts/run_author_monkey_grid.py --author ../tinyRNN --monkey V
 
 ## Run in stages; all outputs resume under the same paths
 
-Run the special Fig. 1f models first (270 fits each), then the full Fig. 1e
-grid when compute time permits. The original training code skips a complete
-configuration's `allfold_summary.pkl` on rerun; check interrupted models for
-their fold summaries before restarting. Mac CPU runs may take many hours or
-days; use the completed smoke run to estimate time rather than assuming a
-duration.
+Train the Fig. 1f **selected folds** first (one fit per monkey), then the full
+Fig. 1e grid when compute time permits. The authors' trainer saves
+`temp_summary.pkl` for each individual fit and skips it on rerun; its full
+grid also skips finished outer folds/configurations. Mac CPU runs may take
+many hours or days; use the smoke run to estimate time rather than assuming
+a duration.
 
 ```bash
-python scripts/run_author_monkey_grid.py --author ../tinyRNN --monkey V --family fig1f_diagonal_gru --run
-python scripts/run_author_monkey_grid.py --author ../tinyRNN --monkey W --family fig1f_diagonal_gru --run
+python scripts/train_author_fig1f_selected.py --author ../tinyRNN --run
 python scripts/export_author_fig1f_scores.py --author ../tinyRNN
 python scripts/recreate_author_fig1f.py --data data/bartolo-monkey \
   --outputs results/paper-author-runs --figure-dir results/paper-fig1f-author
 ```
 
 The resulting CSV has 40 rows, including both the observed and original-code
-GRU choice probabilities. `--scores-v/--scores-w` can alternatively be passed
-directly to `python -m monkey_reversal.paper_fig1f`.
+GRU choice probabilities. To verify every fit in the Fig. 1f model grid as
+well, run `run_author_monkey_grid.py --family fig1f_diagonal_gru` for V and W;
+the selected model fits will be reused. `--scores-v/--scores-w` can
+alternatively be passed directly to `python -m monkey_reversal.paper_fig1f`.
 
 For the Fig. 1e full grid:
 
@@ -145,6 +154,8 @@ the released material. A visual match is not evidence of identical weights.
 
 On this runtime, PyTorch is unavailable and the public GitHub checkout cannot
 be cloned with shell network access. The code/data audit and Fig. 1f observed
-trace were run here; **the 16,200 original-code fits have not been run**.
+trace were run here; **the two selected original-code fits and the full Fig.
+1e grid have not been run**. The Mac training and export path is prepared but
+has not been end-to-end exercised in this runtime.
 Do not replace the current presentation's verified five-fold results with
 unexecuted author-protocol figures.
