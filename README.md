@@ -74,9 +74,9 @@ monkey. The reversal plot is a reduced analogue of Fig. 1f: the fitted GRU
 (or Q-learning, when run alone) chooses freely in a simulated 70/30 reward
 task with held-out blocks' reversal times. Animal data are shown beside the
 simulation, and the shaded intervals bootstrap over held-out blocks. Neither
-animal choices nor outcomes are fed to the simulated policy. Full nested
-validation, both monkeys, and a comparison with the paper's published
-uncertainty estimates are later steps.
+animal choices nor outcomes are fed to the simulated policy. Both monkeys'
+fits are documented below; full nested validation and the paper's published
+uncertainty estimates remain outside this reduced reproduction.
 
 The initial Q-learning check is recorded in
 [`reports/first_baseline.md`](reports/first_baseline.md). The first real-data
@@ -84,6 +84,32 @@ GRU comparisons for both monkeys, including the longer V fit, simulation
 results, and evaluation limits, are in
 [`reports/monkey_v_first_gru_run.md`](reports/monkey_v_first_gru_run.md) and
 [`reports/monkey_w_first_gru_run.md`](reports/monkey_w_first_gru_run.md).
+
+## Two-monkey comparison with paired block intervals
+
+With both fitted runs available, score their **saved checkpoints** on the
+original held-out blocks, and calculate paired 95% bootstrap intervals. The
+command does not train or change any fitted model:
+
+```bash
+python -m monkey_reversal.paired_eval --data-dir data/bartolo-monkey \
+    --v-run results/monkey-v-long --w-run results/monkey-w \
+    --output results/monkey-comparison --draws 10000 --seed 2026
+```
+
+It checks saved block identities and confirms that checkpoint scores match
+`metrics.json`. It writes `paired_bootstrap.json` with mean test NLL,
+intervals, and paired differences (`Q-learning NLL - GRU NLL`) for **each
+monkey separately**. Positive paired differences favor the GRU. The plot
+`figures/heldout_two_monkeys_ci.png` gives a reduced Fig. 1e-style overview.
+
+The bootstrap resamples whole test blocks within each session using the
+same selected blocks for all three models. Its intervals describe block
+variation **conditional on the fixed fitted models and the already inspected
+single split**. They do not reflect the variation from refitting on new
+train/test splits or reproduce the paper's ten-round nested cross-validation.
+This comparison is exploratory; do not use its test results to adjust the
+fitting settings and then present the same held-out blocks as fresh evidence.
 
 ## Provenance
 
