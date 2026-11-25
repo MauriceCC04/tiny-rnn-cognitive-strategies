@@ -1,4 +1,4 @@
-# Monkey V: first GRU fit on real reversal data (seed 0)
+# Monkey V: first and longer GRU fits on real reversal data (seed 0)
 
 ## Run and provenance
 
@@ -41,10 +41,51 @@ the training limit before finding a validation plateau. These numbers are
 therefore provisional fits, and more training is justified by the
 validation-only diagnostic.
 
+## Longer fit: 2,000-epoch cap and patience 200
+
+After reviewing the *validation* curves, the user ran the same implementation
+with `--epochs 2000 --patience 200` and supplied `monkey-v-long.zip`.
+The `split.json` files from the two runs are byte-for-byte identical; the
+Q-learning parameters and scores are also identical. The comparison below
+therefore changes the GRU training duration, not the animal data or split.
+
+| Model | First test NLL | Longer test NLL | Longer test accuracy | Longer best validation epoch |
+| --- | ---: | ---: | ---: | ---: |
+| Two-value Q-learning | 0.4242 | 0.4242 | 0.8083 | — |
+| One-unit switching GRU | 0.3926 | **0.3790** | 0.8094 | 2000/2000 |
+| Two-unit vanilla GRU | 0.3661 | **0.3550** | 0.8156 | 1483/1683 |
+
+The longer one-unit and two-unit fits improved test NLL on this same split
+by 0.0136 and 0.0112 per choice relative to the first fits. The two-unit
+GRU is now 0.0692 NLL per choice below Q-learning. Choice accuracy remains
+similar across models.
+
+The two-unit validation NLL reached 0.299014 at epoch 1483 and training
+stopped after 200 epochs without sufficient improvement, at epoch 1683.
+The one-unit model's best validation NLL was 0.313509 at the 2000-epoch
+limit, but changed by only 0.000021 between epochs 1900 and 2000. Thus
+the two-unit fit reached the configured early-stopping condition; the
+one-unit fit nearly flattened but did **not** satisfy that rule.
+
+The longer two-unit free-running simulation more closely matches the
+observed pre-reversal choice rate: at reversal, 0.807 simulated versus
+0.812 observed. After reversal, the initially better action is chosen at
+trial +10 with probability 0.346 simulated versus 0.250 observed, and
+at trial +20 with probability 0.228 versus 0.125. This reduces the
+descriptive gaps from the first run (0.433 and 0.319 simulated), without
+removing them. With 16 test blocks and one seed, no mechanism or statistical
+claim follows from those differences. The longer one-unit phase portrait
+retains distinct, preference-dependent curves for the four outcomes.
+
+Both runs **use the same previously inspected test blocks**. The longer
+training was motivated by the validation curves, but its test metrics
+are still exploratory: comparing these fits must not be presented as
+an independent replication or a fresh test of model superiority.
+
 ## Behavior and phase portrait
 
-The Fig. 1f-style plot shows the two-unit GRU switching choices after the
-reward reversal, but more slowly than the animal choices in these 16 blocks.
+In the initial 400-epoch Fig. 1f-style plot, the two-unit GRU switched choices
+after the reward reversal more slowly than the animal in these 16 blocks.
 At 10 trials after reversal, P(choosing the *initially* better action)
 was 0.250 observed and 0.433 simulated; at 20 trials it was 0.125 and
 0.319. The observed curve is noisy and its block-bootstrap interval is
@@ -53,7 +94,7 @@ starts its hidden state at zero at retained trial 10, samples its own
 actions and rewards, and need not trace a teacher-forced prediction of the
 recorded animal choices.
 
-The one-unit phase plot shows four distinct action/reward update curves,
+The initial one-unit phase plot shows four distinct action/reward update curves,
 with effects that depend on the current choice preference. This is
 qualitatively reminiscent of Fig. 3c, but these curves alone do not establish
 that the monkey used the same internal learning mechanism or that this
@@ -67,21 +108,34 @@ equivalent. The test split has now been inspected; changing training based on
 this run should be treated as exploratory. A later confirmatory comparison
 needs a frozen fitting protocol and fresh outer test folds.
 
-## Next run: check training convergence
+## Reproduction commands and next independent check
 
-Use the same seed and data to investigate whether training reaches a
-validation plateau, and save to a **new output directory**:
+The first run used the default training cap of 400 epochs:
+
+```bash
+python -m monkey_reversal --data-dir data/bartolo-monkey --monkey V \
+    --output results/monkey-v --seed 0
+```
+
+The longer run used:
 
 ```bash
 python -m monkey_reversal --data-dir data/bartolo-monkey --monkey V \
     --output results/monkey-v-long --seed 0 --epochs 2000 --patience 200
-python -m unittest discover -s tests -v
 ```
 
-The CLI saves the best validation checkpoint. Check
-`results/monkey-v-long/metrics.json` for each GRU's
-`history.best_epoch` and `history.best_validation_nll` before drawing
-new conclusions. Then freeze a training budget or stopping rule, run monkey
-W and repeated outer splits, and summarize mean held-out NLL with uncertainty
-for a more defensible Fig. 1e-style comparison. Raw run outputs and figures
-are ignored by Git and remain in the user's `results/` directory.
+For a subject-level follow-up using a fitting rule chosen before seeing
+monkey W test results, run the available monkey W sessions with the longer
+training settings:
+
+```bash
+python -m monkey_reversal --data-dir data/bartolo-monkey --monkey W \
+    --output results/monkey-w --seed 0 --epochs 2000 --patience 200
+```
+
+Report its Q-learning and GRU test NLL separately from monkey V, and
+inspect the new validation curves. A later multi-split or nested
+cross-validation evaluation on both monkeys can supply uncertainty for
+a stronger Fig. 1e-style comparison. Keep the originally inspected monkey V
+split labelled exploratory. Raw run outputs and figures are ignored by
+Git and remain in the user's `results/` directory.
