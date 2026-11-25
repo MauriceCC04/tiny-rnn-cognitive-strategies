@@ -2,7 +2,10 @@
 
 Target: Li Ji-An, Benna & Mattar (2025), Nature, Fig. **1e (left), 1f (left),
 and 3c**. This is a separate project from the completed five-outer/two-inner
-fold comparison. **No published GRU panel has yet been numerically matched.**
+fold comparison. The Fig. 1f *procedure* has now been run with two locally
+refitted GRUs; see [its numerical review](paper_fig1f_author_run_review.md).
+Numerical identity with the authors' unpublished figure values or weights
+has not been established.
 
 ## Critical protocol corrections
 
@@ -24,7 +27,7 @@ the Fig. 1f models, we select the **two author-specified folds** directly
 using the author's ten-outer/nine-inner split indices and original trainer;
 this skips the other 538 fits that contribute no model scores to this panel.
 
-## A completed piece: the observed half of Fig. 1f
+## The observed half of Fig. 1f and the locally refitted GRU trace
 
 The actual eight Bartolo MAT sessions contain 96 complete V blocks and 94 W
 blocks. Running
@@ -39,8 +42,9 @@ normal-approximation interval identical to the authors' formula (1.96 ×
 population SD / √190), and CSV/JSON. We tested session order and alignment on
 the actual MAT files. The authors' code orients each block from observed
 before/after choice frequencies, not from the task's reward marker: these
-rules disagree on 11/190 blocks. `fig1f_reversal.json` says "observed-only"
-until the authors' particular two-unit checkpoints have been trained/exported.
+rules disagree on 11/190 blocks. The earlier MAT-only JSON remains labelled
+"observed-only". A later Mac run trained both selected folds and produced
+the full locally refitted trace; see the [verified comparison](paper_fig1f_author_run_review.md).
 
 ## Set up the original code on a Mac
 
@@ -155,9 +159,10 @@ the released material. A visual match is not evidence of identical weights.
    and the original Fig. 3c model instance has not been identified.
 
 On this runtime, PyTorch is unavailable and the public GitHub checkout cannot
-be cloned with shell network access. The code/data audit and Fig. 1f observed
-trace were run here; **the two selected original-code fits and the full Fig.
-1e grid have not been run**. The Mac training and export path is prepared but
-has not been end-to-end exercised in this runtime.
+be cloned with shell network access. The user trained the two selected
+original-code fits on a Mac and uploaded the checkpoint summaries and output
+scores. We independently recomputed their aligned Fig. 1f curve from the
+uploaded score arrays and eight original MAT files. **The full Fig. 1e grid
+has not been run.** The Mac fit itself has not been rerun in this runtime.
 Do not replace the current presentation's verified five-fold results with
 unexecuted author-protocol figures.

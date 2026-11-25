@@ -1,9 +1,9 @@
 """Recreate the Bartolo reversal alignment used for the paper's Fig. 1f (left).
 
 The observed curve needs only the original behavioral MAT files. The GRU
-curve additionally needs the *authors'* `total_scores.pkl` files from the
-specific fitted model instances named in PAPER_SCORES; the project's own
-free-running checkpoints are not interchangeable with these scores.
+curve additionally needs `total_scores.pkl` files produced by the authors'
+model code at the paths named in PAPER_SCORES. Our locally fitted checkpoint
+weights may differ from those used to render the published figure.
 
 Run ``python -m monkey_reversal.paper_fig1f --help`` for arguments.
 """
@@ -114,7 +114,7 @@ def save(result: dict, output: Path, scores_paths: dict[str, Path] | None) -> No
     import matplotlib.pyplot as plt
 
     output.mkdir(parents=True, exist_ok=True)
-    result["status"] = ("author-model scores supplied" if scores_paths else
+    result["status"] = ("author-code GRU scores supplied; published weights unverified" if scores_paths else
                         "observed-data component only; GRU curve not reproduced")
     result["paper_model_score_paths"] = {key: str(value) for key, value in (scores_paths or {}).items()}
     result["source"] = ("Li Ji-An et al. (2025), Nature Fig. 1f; "
@@ -142,7 +142,7 @@ def save(result: dict, output: Path, scores_paths: dict[str, Path] | None) -> No
     ax.plot(x, y, color="C6", label="Bartolo monkey choices")
     ax.fill_between(x, y - margin, y + margin, color="C6", alpha=0.3)
     if "author_gru_mean" in result:
-        ax.plot(x, result["author_gru_mean"], color="C0", label="Author GRU probabilities")
+        ax.plot(x, result["author_gru_mean"], color="C0", label="GRU (author code; local fit)")
     ax.axvline(0, color="black", linestyle="--", alpha=0.5)
     ax.set(xlim=(-20, 20), ylim=(0, 1), xlabel="Trials from reversal",
            ylabel="P(best initial)", title=f"Monkey reversal: {result['n_blocks']} blocks")
