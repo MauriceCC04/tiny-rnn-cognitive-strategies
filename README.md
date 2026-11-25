@@ -155,6 +155,15 @@ results/nested-w`. The protocol, interpretation, commands, and differences
 from the paper's ten-fold evaluation are in
 [the nested CV guide](reports/nested_cv_protocol.md).
 
+## Verified two-monkey nested-CV results
+
+The owner-supplied completed V and W runs were checked against the source
+trials and each saved fold's model parameters. See the
+[results review](reports/nested_cv_results_review.md) and its
+[combined figure](reports/figures/nested_cv_two_monkeys.svg).
+The two-unit GRU has the lowest held-out NLL for both monkeys, but its lead
+over one unit is small and one-unit training often reaches the epoch cap.
+
 ## Provenance
 
 The implementation here is written for this project. Its MAT column mapping,

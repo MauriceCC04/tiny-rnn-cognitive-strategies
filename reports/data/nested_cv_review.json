@@ -1,0 +1,18 @@
+{
+  "description": "Exploratory comparison of supplied fixed 5x2-fold models",
+  "paired_gru1_minus_gru2": {
+    "V": {
+      "mean": 0.0023870217582558995,
+      "ci_low": -0.0015915874064836443,
+      "ci_high": 0.006370916986954397
+    },
+    "W": {
+      "mean": 0.0028093462840568535,
+      "ci_low": 0.00035593145094554683,
+      "ci_high": 0.005200553242798388
+    }
+  },
+  "bootstrap_draws": 10000,
+  "seed": 2026,
+  "conditional_on": "The saved trained models and outer-fold allocation; sessions resampled in pairs"
+}
