@@ -181,3 +181,4 @@ cython_debug/
 .cursorindexingignore
 .DS_Store
 *.zip
+.idea/copilot.data.migration.ask2agent.xml
