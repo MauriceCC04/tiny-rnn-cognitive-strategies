@@ -136,6 +136,25 @@ explains the results, the conditional block-bootstrap intervals, and their
 limits. The script uses saved checkpoints; it does not fit new models or need
 PyTorch at simulation time.
 
+## Nested cross-validation on your own machine
+
+The reproducible next step evaluates both monkeys with whole-block nested
+cross-validation. By default, five outer folds each contain two inner folds;
+each held-out block is scored exactly once. Completed outer folds can be
+resumed. Start by checking the plan and running one V outer fold:
+
+```bash
+python -m monkey_reversal.nested_cv --data-dir data/bartolo-monkey \
+    --monkey V --output results/nested-v --plan-only
+python -m monkey_reversal.nested_cv --data-dir data/bartolo-monkey \
+    --monkey V --output results/nested-v --limit-outer 1
+```
+
+Continue V without `--limit-outer`, then use `--monkey W --output
+results/nested-w`. The protocol, interpretation, commands, and differences
+from the paper's ten-fold evaluation are in
+[the nested CV guide](reports/nested_cv_protocol.md).
+
 ## Provenance
 
 The implementation here is written for this project. Its MAT column mapping,

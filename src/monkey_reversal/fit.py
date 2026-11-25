@@ -66,3 +66,25 @@ def fit_gru(train: list[TrialBlock], validation: list[TrialBlock],
     history["best_epoch"] = best_epoch
     history["best_validation_nll"] = best_val
     return model, history
+
+
+def fit_gru_fixed_epochs(train: list[TrialBlock], units: int, switching: bool,
+                         seed: int, epochs: int, lr: float = 0.005,
+                         l1_weight: float = 1e-5) -> ChoiceGRU:
+    """Refit on all outer training blocks for the inner-CV-selected duration."""
+    if epochs < 1 or not train:
+        raise ValueError("Expected training blocks and a positive training duration")
+    torch.manual_seed(seed)
+    torch.set_num_threads(min(2, torch.get_num_threads()))
+    model = ChoiceGRU(units, switching).double()
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    actions, rewards = tensors(train)
+    for _ in range(epochs):
+        model.train()
+        optimizer.zero_grad()
+        logits = model(actions, rewards)
+        loss = (F.cross_entropy(logits.reshape(-1, 2), actions.reshape(-1))
+                + l1_weight * model.recurrent_weights().abs().sum())
+        loss.backward()
+        optimizer.step()
+    return model.eval()
