@@ -12,6 +12,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+matplotlib.rcParams["svg.fonttype"] = "none"
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy.special import expit
@@ -214,7 +215,9 @@ def main() -> None:
                                            args.bootstrap, args.seed + 100 + k)}
         print(f"Monkey {who}: {len(test)} held-out blocks, {args.rollouts} rollouts per block and model")
     plot_reversals(output, args.output / "reversal_models.png")
+    plot_reversals(output, args.output / "reversal_models.svg")
     plot_stay(output, args.output / "reward_conditioned_stay.png")
+    plot_stay(output, args.output / "reward_conditioned_stay.svg")
     report = {
         "description": "Exploratory simulations of saved fits, conditional on one inspected split",
         "task": "Two options, higher/lower reward probabilities 0.7/0.3; original reversal timing per held-out block",

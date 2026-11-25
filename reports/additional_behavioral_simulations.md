@@ -27,6 +27,11 @@ within each session, pairing the models; simulated trajectories are averaged
 within block, not treated as new monkeys. They condition on the saved fits
 and the single, already inspected split, not variability across model refits.
 
+Saved figures: [reversal comparison](figures/reversal_models.svg) and
+[reward-conditioned stay](figures/reward_conditioned_stay.svg). The underlying
+aggregate values and intervals are in
+[`behavioral_simulations.json`](data/behavioral_simulations.json).
+
 ## Main results
 
 | Monkey | Source | Choose **new** favored option, trials +10 to +19 | Stay after **no reward** | Stay after **reward** |
@@ -70,8 +75,10 @@ python -m monkey_reversal.behavioral_simulations \
     --rollouts 200 --bootstrap 4000 --seed 2026
 ```
 
-Outputs: `reversal_models.png`, `reward_conditioned_stay.png`, and
-`behavioral_simulations.json`. The runner validates every block identifier
+Outputs: `reversal_models.png` and `reward_conditioned_stay.png` (also SVG
+versions), plus `behavioral_simulations.json`. Aggregated data and SVG copies
+from the original seed 2026 run are saved under `reports/data/` and
+`reports/figures/` for review. The runner validates every block identifier
 against the saved splits. A restricted NumPy checkpoint reader permits
 running **these simulations** without PyTorch; fitting the models still
 requires PyTorch. It only accepts this project's CPU float64 checkpoint
