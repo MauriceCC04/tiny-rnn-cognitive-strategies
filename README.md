@@ -85,6 +85,11 @@ results, and evaluation limits, are in
 [`reports/monkey_v_first_gru_run.md`](reports/monkey_v_first_gru_run.md) and
 [`reports/monkey_w_first_gru_run.md`](reports/monkey_w_first_gru_run.md).
 
+The paired interval comparison is recorded in
+[`reports/paired_bootstrap_analysis.md`](reports/paired_bootstrap_analysis.md).
+A timed 20-minute talk plan with speaking prompts and likely questions is in
+[`reports/presentation_outline.md`](reports/presentation_outline.md).
+
 ## Two-monkey comparison with paired block intervals
 
 With both fitted runs available, score their **saved checkpoints** on the
