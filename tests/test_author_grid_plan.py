@@ -7,7 +7,8 @@ import unittest
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from run_author_monkey_grid import FAMILIES, jobs
+from run_author_monkey_grid import FAMILIES, jobs, selected_jobs
+from train_author_fig1e_pilot import pilot_model
 
 
 class OriginalPaperGridChecks(unittest.TestCase):
@@ -37,6 +38,29 @@ class OriginalPaperGridChecks(unittest.TestCase):
         self.assertEqual(cog["behav_format"], "cog_session")
         for rnn_key in ("rnn_type", "hidden_dim", "l1_weight", "max_epoch_num"):
             self.assertNotIn(rnn_key, cog)
+
+    def test_staged_grid_reuses_exact_original_config_names_and_folds(self):
+        for monkey in ("V", "W"):
+            for rnn_type, dim in (("SGRU", 1), ("GRU", 2), ("GRU", 20)):
+                selected = selected_jobs(monkey, "fig1e_rnn", rnn_type=rnn_type,
+                                         hidden_dim=dim, l1_weight=1e-4)
+                self.assertEqual(len(selected), 1)
+                original_ranges = next(ranges for config, ranges in jobs(monkey, "fig1e_rnn")
+                                       if rnn_type in ranges["rnn_type"])
+                config, ranges = selected[0]
+                self.assertEqual(tuple(ranges), tuple(original_ranges))
+                self.assertEqual(ranges["rnn_type"], [rnn_type])
+                self.assertEqual(ranges["hidden_dim"], [dim])
+                self.assertEqual(ranges["l1_weight"], [1e-4])
+                self.assertEqual((config["outer_splits"], config["inner_splits"],
+                                  config["seed_num"], config["max_epoch_num"]),
+                                 (10, 9, 3, 2000))
+                self.assertEqual(pilot_model(monkey, rnn_type, dim, 1e-4),
+                                 selected[0])
+            cognitive = selected_jobs(monkey, "fig1e_cognitive", cog_type="MB1")
+            self.assertEqual(cognitive[0][1], {"cog_type": ["MB1"]})
+        with self.assertRaisesRegex(ValueError, "No original"):
+            selected_jobs("V", "fig1e_rnn", rnn_type="GRU", hidden_dim=1)
 
 
 if __name__ == "__main__":

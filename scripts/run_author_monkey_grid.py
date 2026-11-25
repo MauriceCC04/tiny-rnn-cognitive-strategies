@@ -74,6 +74,30 @@ def jobs(monkey: str, family: str, smoke: bool = False) -> list[tuple[dict, dict
     raise ValueError(f"Unknown family {family}")
 
 
+def selected_jobs(monkey: str, family: str, smoke: bool = False,
+                  rnn_type: str | None = None, hidden_dim: int | None = None,
+                  l1_weight: float | None = None,
+                  cog_type: str | None = None) -> list[tuple[dict, dict]]:
+    """Select original configurations without changing their names or CV rules."""
+    choices = {"rnn_type": rnn_type, "hidden_dim": hidden_dim,
+               "l1_weight": l1_weight, "cog_type": cog_type}
+    if family != "fig1e_rnn" and any(choices[k] is not None for k in
+                                     ("rnn_type", "hidden_dim", "l1_weight")):
+        raise ValueError("--rnn-type, --hidden-dim and --l1-weight require --family fig1e_rnn")
+    if family != "fig1e_cognitive" and cog_type is not None:
+        raise ValueError("--cog-type requires --family fig1e_cognitive")
+    selected = []
+    for config, ranges in jobs(monkey, family, smoke):
+        narrowed = {key: [choices[key]] if choices.get(key) is not None else values[:]
+                    for key, values in ranges.items()}
+        if all(choices.get(key) is None or choices[key] in values
+               for key, values in ranges.items()):
+            selected.append((config, narrowed))
+    if not selected:
+        raise ValueError(f"No original {family} model matches the specified settings")
+    return selected
+
+
 def check_author_repo(repo: Path) -> None:
     if repo.name != "tinyRNN":
         raise ValueError(f"Author checkout must be named tinyRNN; received {repo}")
@@ -93,6 +117,14 @@ def main() -> None:
     parser.add_argument("--author", type=Path, required=True)
     parser.add_argument("--monkey", choices=("V", "W"), required=True)
     parser.add_argument("--family", choices=FAMILIES + ("all",), default="all")
+    parser.add_argument("--rnn-type", choices=("GRU", "SGRU"),
+                        help="Run only this Fig. 1e RNN architecture")
+    parser.add_argument("--hidden-dim", type=int,
+                        help="Run only this Fig. 1e RNN unit count")
+    parser.add_argument("--l1-weight", type=float,
+                        help="Run only this original Fig. 1e RNN L1 setting")
+    parser.add_argument("--cog-type", choices=COGNITIVE_MODELS,
+                        help="Run only this original Fig. 1e cognitive variant")
     parser.add_argument("--run", action="store_true", help="Start the real training job")
     parser.add_argument("--smoke", action="store_true",
                         help="Fast 2x2-fold software check (separate output; not a reproduction)")
@@ -100,8 +132,13 @@ def main() -> None:
     root = args.author.expanduser().resolve()
     check_author_repo(root)
     families = FAMILIES if args.family == "all" else (args.family,)
+    if args.family == "all" and any(v is not None for v in
+                                     (args.rnn_type, args.hidden_dim, args.l1_weight, args.cog_type)):
+        parser.error("Model filters require --family fig1e_rnn or fig1e_cognitive")
     scheduled = [(family, base_config, ranges)
-                 for family in families for base_config, ranges in jobs(args.monkey, family, args.smoke)]
+                 for family in families for base_config, ranges in selected_jobs(
+                     args.monkey, family, args.smoke, args.rnn_type, args.hidden_dim,
+                     args.l1_weight, args.cog_type)]
     fits_per_config = (2 * 2 if args.smoke else 10 * 9 * 3)
     n_configs = sum(__import__("math").prod(map(len, ranges.values()))
                     for _, _, ranges in scheduled)

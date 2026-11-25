@@ -29,19 +29,16 @@ def selected_indices(batch_size: int, outer: int, inner: int):
     return trainval[train_relative], trainval[val_relative], test
 
 
-def train_selected(repo: Path, monkey: str) -> None:
+def train_original_fold(config: dict, outer: int, inner: int, seed: int) -> Path:
+    """Fit one original CV fold and save where the author's grid will resume."""
     import joblib
     from datasets import Dataset
     from agents import Agent
     from path_settings import MODEL_SAVE_PATH
-    from training_experiments.config_control import vary_config
     from training_experiments.training import _train_one_agent
 
-    exp, outer, inner, seed = FIG1F_MODEL[monkey]
-    base, ranges = jobs(monkey, "fig1f_diagonal_gru")[0]
-    config = vary_config(base, ranges, mode="combinatorial")[0]
-    if config["exp_folder"] != exp:
-        raise ValueError(f"Unexpected experiment folder {config['exp_folder']}")
+    if not 0 <= seed < config["seed_num"]:
+        raise ValueError(f"Seed {seed} is outside the original training grid")
     behav = Dataset(config["dataset"], behav_data_spec=config["behav_data_spec"],
                     verbose=False).behav_to(config)
     train, val, test = selected_indices(behav.batch_size, outer, inner)
@@ -53,7 +50,7 @@ def train_selected(repo: Path, monkey: str) -> None:
     }
     data = {part: behav.get_behav_data(indices, model_config)
             for part, indices in (("train", train), ("val", val), ("test", test))}
-    print(f"{monkey}: {behav.batch_size} blocks; {len(train)} train, "
+    print(f"{config['behav_data_spec']['animal_name']}: {behav.batch_size} blocks; {len(train)} train, "
           f"{len(val)} validation, {len(test)} test; {model_config['model_path']}", flush=True)
     model = Agent(config["agent_type"], ["train"], config=model_config)
     model.bind_data(data)
@@ -63,7 +60,19 @@ def train_selected(repo: Path, monkey: str) -> None:
     summary = joblib.load(checkpoint)
     if str(summary["model_path"]) != str(model_config["model_path"]):
         raise ValueError(f"Checkpoint path does not match selected fold: {checkpoint}")
-    print(f"{monkey}: selected original-code fold saved: {checkpoint}")
+    print(f"Selected original-code fold saved: {checkpoint}")
+    return checkpoint
+
+
+def train_selected(repo: Path, monkey: str) -> None:
+    from training_experiments.config_control import vary_config
+
+    exp, outer, inner, seed = FIG1F_MODEL[monkey]
+    base, ranges = jobs(monkey, "fig1f_diagonal_gru")[0]
+    config = vary_config(base, ranges, mode="combinatorial")[0]
+    if config["exp_folder"] != exp:
+        raise ValueError(f"Unexpected experiment folder {config['exp_folder']}")
+    train_original_fold(config, outer, inner, seed)
 
 
 def main() -> None:

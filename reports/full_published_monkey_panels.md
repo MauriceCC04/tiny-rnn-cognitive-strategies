@@ -3,9 +3,11 @@
 Target: Li Ji-An, Benna & Mattar (2025), Nature, Fig. **1e (left), 1f (left),
 and 3c**. This is a separate project from the completed five-outer/two-inner
 fold comparison. The Fig. 1f *procedure* has now been run with two locally
-refitted GRUs; see [its numerical review](paper_fig1f_author_run_review.md).
-Numerical identity with the authors' unpublished figure values or weights
-has not been established.
+refitted GRUs. All 40 points of its GRU curve match the **published PDF's
+vector plot** within 0.000023 probability; see the
+[numerical review](paper_fig1f_author_run_review.md). The unpublished raw
+figure arrays and original checkpoint weights are not available for a
+bit-for-bit identity check.
 
 ## Critical protocol corrections
 
@@ -118,6 +120,44 @@ well, run `run_author_monkey_grid.py --family fig1f_diagonal_gru` for V and W;
 the selected model fits will be reused. `--scores-v/--scores-w` can
 alternatively be passed directly to `python -m monkey_reversal.paper_fig1f`.
 
+### Stage the Fig. 1e grid on a Mac
+
+The two successful Fig. 1f fits are useful, but a one-unit switching GRU
+and a twenty-unit vanilla GRU can take different times. First time **one
+real Fig. 1e fold** at the authors' full settings. It is saved under its
+final model path and reused when that whole configuration runs. `--run` is
+required; without it these are dry runs:
+
+```bash
+python scripts/train_author_fig1e_pilot.py --author ../tinyRNN --monkey V --run
+python scripts/train_author_fig1e_pilot.py --author ../tinyRNN --monkey V \
+  --rnn-type GRU --hidden-dim 20 --l1-weight 0.0001 --run
+```
+
+Each prints its elapsed time. This is a **timing sample**, not an estimate
+of test performance and not an equivalent to Fig. 1e's 10 × 9 × 3 grid.
+If a pilot already exists, choose a different `--inner` index; the authors'
+trainer deliberately skips a finished fold.
+
+Next, complete the **three L1 configurations of one-unit switching GRU**
+for monkey V. This is 810 original fold/seed fits, including the timed
+pilot. The authors' trainer resumes individual saved folds if interrupted.
+Once all three configurations complete, Fig. 3c's ten original-selected
+one-unit candidates can be drawn without waiting for all other models:
+
+```bash
+python scripts/run_author_monkey_grid.py --author ../tinyRNN --monkey V \
+  --family fig1e_rnn --rnn-type SGRU --hidden-dim 1 --run
+MPLBACKEND=Agg python scripts/collect_author_fig3c_candidates.py \
+  --author ../tinyRNN --monkey V
+```
+
+The three L1 model paths are the *same paths* required by the full Fig. 1e
+run. Other settings can be run in stages, e.g. `--rnn-type GRU --hidden-dim 2`
+or `--family fig1e_cognitive --cog-type MB1`. A partial model set is **not**
+Fig. 1e; run the complete RNN and cognitive grid for both monkeys and the
+collector below before labelling it a reproduction of that panel.
+
 For the Fig. 1e full grid:
 
 ```bash
@@ -133,8 +173,9 @@ authors' 10×9-fold selection, subject averaging, and plot routine, writing
 `results/paper-author-runs/figures/exp_monkey/fig1e_monkey_nll.pdf` and
 machine-readable CSVs under `results/paper-author-runs/analysis/exp_monkey/`.
 
-After that, generate the **ten** published-protocol one-unit portrait
-candidates from the authors' code:
+The **ten** one-unit phase-portrait candidates can also be regenerated after
+the full grid if you have not already produced them from the complete
+one-unit subset:
 
 ```bash
 MPLBACKEND=Agg python scripts/collect_author_fig3c_candidates.py \
