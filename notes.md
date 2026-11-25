@@ -124,3 +124,9 @@ More units: single preference does not describe the whole state, plot two dimens
 Comparing with an AI agent: train larger RNN agent to earn rewards, learn dynamics resemble bayesian strategy more than model based RL
 
 Behavioral dimensionality is the smallest number of changing variables a model needs to retain from the past to predict future choices well. Adding units stops improving → evidence that behavior is low dimensional
+
+
+Beginning the project code:
+I will start by focusing on Monkey reversal learning, can target: Fig. 1e–f (prediction and reversal behavior), Fig. 3b–c (interpretable dynamics)
+
+I use bartolo monkey data like the authors used
