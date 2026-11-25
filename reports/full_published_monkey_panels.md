@@ -44,6 +44,8 @@ until the authors' particular two-unit checkpoints have been trained/exported.
 
 ## Set up the original code on a Mac
 
+Run this setup **before** any `train_author_fig1f_selected.py`,
+`export_author_fig1f_scores.py`, or `recreate_author_fig1f.py` commands.
 Run from the root of this project. The author repository **must** be cloned
 as `../tinyRNN`: its `goto_root_dir.py` requires that exact directory name.
 Use Python 3.10 if possible (the authors' dependencies include pandas 1.5.3
@@ -100,8 +102,8 @@ many hours or days; use the smoke run to estimate time rather than assuming
 a duration.
 
 ```bash
-python scripts/train_author_fig1f_selected.py --author ../tinyRNN --run
-python scripts/export_author_fig1f_scores.py --author ../tinyRNN
+python scripts/train_author_fig1f_selected.py --author ../tinyRNN --run &&
+python scripts/export_author_fig1f_scores.py --author ../tinyRNN &&
 python scripts/recreate_author_fig1f.py --data data/bartolo-monkey \
   --outputs results/paper-author-runs --figure-dir results/paper-fig1f-author
 ```

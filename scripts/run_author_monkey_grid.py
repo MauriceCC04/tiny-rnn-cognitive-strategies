@@ -75,8 +75,14 @@ def jobs(monkey: str, family: str, smoke: bool = False) -> list[tuple[dict, dict
 
 
 def check_author_repo(repo: Path) -> None:
-    if repo.name != "tinyRNN" or not (repo / "training_experiments" / "training.py").is_file():
-        raise ValueError("Expected a checkout named tinyRNN with the authors' training code")
+    if repo.name != "tinyRNN":
+        raise ValueError(f"Author checkout must be named tinyRNN; received {repo}")
+    if not (repo / "training_experiments" / "training.py").is_file():
+        raise FileNotFoundError(
+            f"Missing the authors' separate checkout at {repo}. From this project's "
+            "root run: git clone https://github.com/jil095/tinyRNN.git ../tinyRNN "
+            "(then pin the commit and run scripts/configure_author_checkout.py; "
+            "see reports/full_published_monkey_panels.md).")
     revision = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
     if revision != AUTHOR_COMMIT:
         raise ValueError(f"Source is {revision}, expected the pinned author commit {AUTHOR_COMMIT}")
