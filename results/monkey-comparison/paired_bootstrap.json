@@ -1,0 +1,74 @@
+{
+  "interpretation": "Exploratory, conditional on saved fitted models and one test split per monkey; not nested CV",
+  "bootstrap": "Paired resampling of entire held-out blocks within each session; percentile 95% CI",
+  "draws": 10000,
+  "seed": 2026,
+  "monkeys": {
+    "V": {
+      "models": {
+        "q": {
+          "mean": 0.42421066394000495,
+          "ci_low": 0.32867750084461933,
+          "ci_high": 0.5193399400177845
+        },
+        "gru1": {
+          "mean": 0.37895575133310033,
+          "ci_low": 0.27782875376369637,
+          "ci_high": 0.482646997792298
+        },
+        "gru2": {
+          "mean": 0.35496495728030214,
+          "ci_low": 0.2573936942651917,
+          "ci_high": 0.45454238850149975
+        }
+      },
+      "paired_q_minus_gru": {
+        "gru1": {
+          "mean": 0.04525491260690459,
+          "ci_low": 0.019680552541111954,
+          "ci_high": 0.07277099001359748
+        },
+        "gru2": {
+          "mean": 0.06924570665970275,
+          "ci_low": 0.05002291696848374,
+          "ci_high": 0.09120634382404326
+        }
+      },
+      "n_test_blocks": 16,
+      "n_test_choices": 960
+    },
+    "W": {
+      "models": {
+        "q": {
+          "mean": 0.5259896912941694,
+          "ci_low": 0.44761002916619524,
+          "ci_high": 0.6080147164822234
+        },
+        "gru1": {
+          "mean": 0.41374032077346456,
+          "ci_low": 0.33409667321310116,
+          "ci_high": 0.4940693873125442
+        },
+        "gru2": {
+          "mean": 0.40246513005437273,
+          "ci_low": 0.3168396508399083,
+          "ci_high": 0.4881900121232844
+        }
+      },
+      "paired_q_minus_gru": {
+        "gru1": {
+          "mean": 0.11224937052070495,
+          "ci_low": 0.07774922378375136,
+          "ci_high": 0.1470920080676433
+        },
+        "gru2": {
+          "mean": 0.12352456123979684,
+          "ci_low": 0.08865367722275237,
+          "ci_high": 0.15676104753132053
+        }
+      },
+      "n_test_blocks": 14,
+      "n_test_choices": 840
+    }
+  }
+}
