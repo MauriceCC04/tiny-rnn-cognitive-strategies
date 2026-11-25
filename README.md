@@ -78,10 +78,10 @@ animal choices nor outcomes are fed to the simulated policy. Full nested
 validation, both monkeys, and a comparison with the paper's published
 uncertainty estimates are later steps.
 
-The first executed Q-learning run on monkey V (seed 0) is recorded in
-[`reports/first_baseline.md`](reports/first_baseline.md). The GRU comparison
-needs an environment where PyTorch can be installed; it has not yet been
-executed in the author's data in this first milestone.
+The initial Q-learning check is recorded in
+[`reports/first_baseline.md`](reports/first_baseline.md). The first real-data
+GRU comparison, including scores, limitations, and a longer training command,
+is in [`reports/monkey_v_first_gru_run.md`](reports/monkey_v_first_gru_run.md).
 
 ## Provenance
 
