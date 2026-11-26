@@ -1,8 +1,9 @@
 """Point a pinned *local* jil095/tinyRNN checkout at Bartolo data and output.
 
-This script modifies only `data_path.json` and `path_settings.py` inside the
-specified checkout. It neither downloads data nor changes this project's
-existing five-fold results. Run with --help for usage.
+This script modifies the data/output paths and two portability lines inside
+the specified author checkout. It neither downloads data nor changes this
+project's existing five-fold results. It is safe to rerun after an interrupted
+training job. Run with --help for usage.
 """
 
 import argparse
@@ -17,6 +18,27 @@ SESSION_NAMES = (
     "V20161005", "V20160929", "V20160930", "V20161017",
     "W20160112", "W20160113", "W20160121", "W20160122",
 )
+
+
+def author_macos_path_fix(content: str) -> str:
+    """Make the author's Windows/Linux pickle-path loader accept macOS."""
+    old = "elif sys.platform == 'linux':"
+    new = "elif sys.platform in ('linux', 'darwin'):"
+    if content.count(new) == 1 and content.count(old) == 0:
+        return content
+    if content.count(old) != 1 or new in content:
+        raise ValueError("Expected a single original set_os_path_auto Linux branch")
+    return content.replace(old, new, 1)
+
+
+def author_cpu_inference_fix(content: str) -> str:
+    """Keep CPU inference; also repair repeated older non-idempotent patches."""
+    suffix = " if __import__('torch').cuda.is_available() else 'cpu'"
+    pattern = r"^        config\['device'\] = 'cuda'(?:" + re.escape(suffix) + r")*\n"
+    if len(re.findall(pattern, content, flags=re.MULTILINE)) != 1:
+        raise ValueError("Expected a single original author CUDA inference line")
+    replacement = "        config['device'] = 'cuda'" + suffix + "\n"
+    return re.sub(pattern, lambda _: replacement, content, count=1, flags=re.MULTILINE)
 
 
 def validate(author: Path, data: Path) -> None:
@@ -56,22 +78,22 @@ def configure(author: Path, data: Path, outputs: Path) -> None:
             raise ValueError(f"Expected one live {key} assignment in {paths}")
         dest.mkdir(parents=True, exist_ok=True)
     paths.write_text(content)
-    # Original scoring unconditionally switches every RNN to CUDA. This
-    # portability adjustment keeps the author scoring procedure on Mac CPU;
-    # it never changes the model architecture, weights, or training settings.
+    # Rerunning setup after an interruption must preserve previously saved
+    # checkpoints. These changes affect file portability and scoring device,
+    # never the original training settings or model architecture.
+    utils_path = author / "utils" / "__init__.py"
+    utils = utils_path.read_text()
+    utils_patched = author_macos_path_fix(utils)
+    if utils != utils_patched:
+        utils_path.write_text(utils_patched)
     analysis_path = author / "analyzing_experiments" / "analyzing.py"
     analysis = analysis_path.read_text()
-    old = "config['device'] = 'cuda'"
-    new = "config['device'] = 'cuda' if __import__('torch').cuda.is_available() else 'cpu'"
-    if old in analysis:
-        if analysis.count(old) != 1:
-            raise ValueError(f"Expected a single author CUDA inference line in {analysis_path}")
-        analysis_path.write_text(analysis.replace(old, new))
-    elif new not in analysis:
-        raise ValueError(f"Cannot find the author CUDA inference line in {analysis_path}")
+    analysis_patched = author_cpu_inference_fix(analysis)
+    if analysis != analysis_patched:
+        analysis_path.write_text(analysis_patched)
     print(f"Author data path: {data}")
     print(f"Author output path: {outputs}")
-    print("Checkout: pinned source code; local paths and Mac CPU inference modified")
+    print("Checkout: pinned source code; local paths and macOS/CPU portability configured")
 
 
 def main() -> None:

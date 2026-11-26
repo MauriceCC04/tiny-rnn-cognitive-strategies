@@ -73,12 +73,22 @@ python -m pip freeze > results/paper-author-runs/requirements-resolved.txt
 ```
 
 The configure step checks all eight files and the author commit. It replaces
-the **local clone's** Windows-only data/output paths and one CPU inference
-line: the author's score loader otherwise forces CUDA even on a Mac without
-CUDA. This portability change leaves the model and training mathematics
+the **local clone's** Windows-only data/output paths, extends the authors'
+pickle-path loader to macOS (which otherwise raises `NotImplementedError`
+when resuming a saved model), and corrects one inference line: the authors'
+score loader otherwise forces CUDA even on a Mac without CUDA. These
+idempotent portability changes leave the model and training mathematics
 unchanged. `git -C ../tinyRNN diff` shows exactly these local edits. Keep
 `results/paper-author-runs` on a disk with ample space; all model fits and
 their summaries are saved there.
+
+If an earlier Fig. 1e run stopped with `set_os_path_auto: NotImplementedError`
+on a Mac, update this branch, **rerun the same configure command above**, and
+rerun the original grid command. The authors' trainer detects previously
+saved `temp_summary.pkl`, `outerfold*_summary.pkl`, and
+`allfold_summary.pkl` and resumes them; you do not need to delete any
+checkpoints. The PyTorch Python 3.14 `FutureWarning` is distinct from this
+path-loader error and need not be treated as the cause of that traceback.
 
 First run a small installation check; its `_smoke` output is kept separate
 from the published-protocol output:
