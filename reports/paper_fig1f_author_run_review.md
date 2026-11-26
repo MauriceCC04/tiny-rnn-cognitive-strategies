@@ -6,8 +6,8 @@ from the uploaded score arrays. The resulting 40 GRU points match the
 **published PDF's vector plot** to a maximum difference of 0.000023 in
 choice probability. This establishes a numerical reproduction of the
 *rendered Fig. 1f left* to its plotting precision; the original raw figure
-array and trained weights have not been released. Fig. 1e and Fig. 3c
-remain outstanding.
+array and trained weights have not been released. Fig. 1e remains
+outstanding; [Fig. 3c's data layer has since been matched separately](paper_fig3c_author_run_review.md).
 
 ## Inputs and identities
 
@@ -104,5 +104,5 @@ read the vector paths. The exact PDF used has SHA-256
 
 The uploaded ZIP did not include `requirements-resolved.txt`, so exact Mac
 package versions have not been archived. Full Fig. 1e still requires the
-separate two-monkey model comparison; Fig. 3c additionally needs the
-published example's specific checkpoint identity to claim numerical identity.
+separate two-monkey model comparison; Fig. 3c's published colour trajectories
+have now been matched by an original-code model generated from V data.

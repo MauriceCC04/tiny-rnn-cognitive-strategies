@@ -15,7 +15,7 @@ bit-for-bit identity check.
 | --- | --- |
 | Fig. 1e left | Group mean over both Bartolo monkeys; the original 10 outer × 9 inner folds, 3 seeds and L1 search, d=1 switching GRU and d=2,3,4,5,10,20 vanilla GRUs, plus the cognitive model variants. Plot the authors' train/validation-selected test NLL with their error-bar convention. Our existing 5×2-fold, 3-model chart is not this panel. |
 | Fig. 1f left | 190 blocks pooled across V and W. The paper code replays **recorded** action/reward histories into particular fitted two-unit vanilla GRUs with **diagonal readout** and L1=0.0001, then aligns their output probabilities around reversal. Its curve is *not* the free-running 200-rollout simulation currently in our slides. |
-| Fig. 3c | The one-unit switching GRU's logit-change portrait, using the authors' original plotting/score pipeline. The article and public script do not name the exact checkpoint used for this representative example, so a regenerated candidate cannot honestly be described as identical to the published trained instance until its identity is established. |
+| Fig. 3c | The one-unit switching GRU's logit-change portrait, using the authors' original plotting/score pipeline. The V outer-fold 1, inner-fold 4, seed-0 candidate now matches the published colour-trajectory raster to within one pixel for 99.3% four-colour F1. This is a rendered-panel numerical match; bitwise checkpoint identity remains unverified. See the [Fig. 3c review](paper_fig3c_author_run_review.md). |
 
 Sources: [paper, Methods and captions](https://doi.org/10.1038/s41586-025-09142-4);
 [authors' pinned repository](https://github.com/jil095/tinyRNN/tree/a8fc159a2b2d451be6756ae244b29b7d991aac1f);
@@ -192,9 +192,12 @@ MPLBACKEND=Agg python scripts/collect_author_fig3c_candidates.py \
   --author ../tinyRNN --monkey V
 ```
 
-Its CSV records every candidate's model path. We can compare them to the
-published Fig. 3c, but the exact plotted checkpoint remains unidentified in
-the released material. A visual match is not evidence of identical weights.
+Its CSV records every candidate's model path. The uploaded ten candidates
+have now been compared directly with the paper's embedded raster: the fold-1
+portrait matches its coloured dot trajectories almost exactly. See the
+[numerical Fig. 3c review](paper_fig3c_author_run_review.md) and its script
+for the image-scale checks. This match does not prove bitwise identity of
+unpublished checkpoint weights.
 
 ## Numerical verification criteria and honest limits
 
@@ -206,14 +209,13 @@ the released material. A visual match is not evidence of identical weights.
    its group means/error bars with the original figure. Do not infer precise
    published numbers from the printed PDF unless author source data exist.
 4. If means or portraits differ, report the numerical discrepancy. Identical
-   bit patterns are not guaranteed across PyTorch/hardware/library versions,
-   and the original Fig. 3c model instance has not been identified.
+   bit patterns are not guaranteed across PyTorch/hardware/library versions.
+   The V fold-1 portrait has now been matched to the Fig. 3c rendered panel;
+   the original checkpoint tensors have not been independently compared.
 
-On this runtime, PyTorch is unavailable and the public GitHub checkout cannot
-be cloned with shell network access. The user trained the two selected
-original-code fits on a Mac and uploaded the checkpoint summaries and output
-scores. We independently recomputed their aligned Fig. 1f curve from the
-uploaded score arrays and eight original MAT files. **The full Fig. 1e grid
-has not been run.** The Mac fit itself has not been rerun in this runtime.
-Do not replace the current presentation's verified five-fold results with
-unexecuted author-protocol figures.
+On this runtime, the user's Mac fits have not been rerun. The user uploaded
+the two selected Fig. 1f models and the complete V one-unit SGRU grid.
+The Fig. 1f 40-point PDF paths and Fig. 3c's embedded coloured trajectories
+have been independently checked against the published PDF. **The full Fig. 1e
+grid has not been run.** Do not label the partial one-unit results as the
+published two-monkey model comparison.
