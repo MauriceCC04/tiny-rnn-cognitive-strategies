@@ -51,7 +51,8 @@ the full locally refitted trace; see the [verified comparison](paper_fig1f_autho
 ## Set up the original code on a Mac
 
 Run this setup **before** any `train_author_fig1f_selected.py`,
-`export_author_fig1f_scores.py`, or `recreate_author_fig1f.py` commands.
+`export_author_fig1f_scores.py`, `recreate_author_fig1f.py`, or cognitive
+Fig. 1e training commands.
 Run from the root of this project. The author repository **must** be cloned
 as `../tinyRNN`: its `goto_root_dir.py` requires that exact directory name.
 Use Python 3.10 if possible (the authors' dependencies include pandas 1.5.3
@@ -76,9 +77,13 @@ The configure step checks all eight files and the author commit. It replaces
 the **local clone's** Windows-only data/output paths, extends the authors'
 pickle-path loader to macOS (which otherwise raises `NotImplementedError`
 when resuming a saved model), and corrects one inference line: the authors'
-score loader otherwise forces CUDA even on a Mac without CUDA. These
-idempotent portability changes leave the model and training mathematics
-unchanged. `git -C ../tinyRNN diff` shows exactly these local edits. Keep
+score loader otherwise forces CUDA even on a Mac without CUDA. It also
+replaces the abstract `np.integer` type with the concrete `np.int64` in the
+authors' JIT compiled cognitive likelihood check: NumPy 2 rejects treating
+`np.integer` as a dtype, and the Bartolo loader explicitly stores choices
+as `int64`. These idempotent portability changes leave the model and
+training mathematics for this dataset unchanged. `git -C ../tinyRNN diff`
+shows exactly these local edits. Keep
 `results/paper-author-runs` on a disk with ample space; all model fits and
 their summaries are saved there.
 
@@ -89,6 +94,27 @@ saved `temp_summary.pkl`, `outerfold*_summary.pkl`, and
 `allfold_summary.pkl` and resumes them; you do not need to delete any
 checkpoints. The PyTorch Python 3.14 `FutureWarning` is distinct from this
 path-loader error and need not be treated as the cause of that traceback.
+
+If the cognitive Fig. 1e grid instead stops in Numba with
+`Converting 'np.integer' or 'np.signedinteger' to a dtype is not allowed`,
+update this project branch, rerun the `configure_author_checkout.py` command
+above, and rerun the full grid command. The fix is restricted to the local
+author checkout's `agents/RTS_RL_agents_v1/core.py`; previously saved RNN
+fits are unaffected and the trainer resumes. Confirm the change with
+`git -C ../tinyRNN diff -- agents/RTS_RL_agents_v1/core.py`.
+Before a long run, compile the cognitive likelihood once to check the fix:
+
+```bash
+python - <<'PY'
+from pathlib import Path
+import sys
+import numpy as np
+sys.path.insert(0, str(Path('../tinyRNN').resolve()))
+from agents.RTS_RL_agents_v1.core import _compute_loglik
+assert np.isclose(_compute_loglik(np.array([0.4, 0.6]), np.int64(1)), np.log(0.6))
+print('Cognitive likelihood JIT check passed')
+PY
+```
 
 First run a small installation check; its `_smoke` output is kept separate
 from the published-protocol output:

@@ -1,6 +1,6 @@
 """Point a pinned *local* jil095/tinyRNN checkout at Bartolo data and output.
 
-This script modifies the data/output paths and two portability lines inside
+This script modifies the data/output paths and three portability lines inside
 the specified author checkout. It neither downloads data nor changes this
 project's existing five-fold results. It is safe to rerun after an interrupted
 training job. Run with --help for usage.
@@ -39,6 +39,23 @@ def author_cpu_inference_fix(content: str) -> str:
         raise ValueError("Expected a single original author CUDA inference line")
     replacement = "        config['device'] = 'cuda'" + suffix + "\n"
     return re.sub(pattern, lambda _: replacement, content, count=1, flags=re.MULTILINE)
+
+
+def author_numba_integer_fix(content: str) -> str:
+    """Use Bartolo's concrete int64 choice dtype in the JIT likelihood check.
+
+    NumPy 2 no longer turns the abstract ``np.integer`` class into a dtype;
+    Numba encounters it while compiling the authors' ``isinstance`` call.
+    BartoloMonkeyDataset explicitly casts choices to int64. The remaining
+    Python/int32/uint8 cases in the authors' original check stay unchanged.
+    """
+    original = "if isinstance(c, (int, np.integer, np.uint8, np.int32)):"
+    replacement = "if isinstance(c, (int, np.int64, np.uint8, np.int32)):"
+    if content.count(replacement) == 1 and content.count(original) == 0:
+        return content
+    if content.count(original) != 1 or replacement in content:
+        raise ValueError("Expected one original cognitive choice-scalar check")
+    return content.replace(original, replacement, 1)
 
 
 def validate(author: Path, data: Path) -> None:
@@ -91,9 +108,14 @@ def configure(author: Path, data: Path, outputs: Path) -> None:
     analysis_patched = author_cpu_inference_fix(analysis)
     if analysis != analysis_patched:
         analysis_path.write_text(analysis_patched)
+    cog_core_path = author / "agents" / "RTS_RL_agents_v1" / "core.py"
+    cog_core = cog_core_path.read_text()
+    cog_core_patched = author_numba_integer_fix(cog_core)
+    if cog_core != cog_core_patched:
+        cog_core_path.write_text(cog_core_patched)
     print(f"Author data path: {data}")
     print(f"Author output path: {outputs}")
-    print("Checkout: pinned source code; local paths and macOS/CPU portability configured")
+    print("Checkout: pinned source code; macOS/CPU and cognitive-model NumPy/Numba portability configured")
 
 
 def main() -> None:

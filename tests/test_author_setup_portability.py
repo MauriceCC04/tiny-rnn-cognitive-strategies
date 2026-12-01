@@ -6,13 +6,33 @@ from pathlib import Path
 from types import SimpleNamespace
 import sys
 import unittest
+import numpy as np
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from configure_author_checkout import author_cpu_inference_fix, author_macos_path_fix
+from configure_author_checkout import (author_cpu_inference_fix,
+                                       author_macos_path_fix,
+                                       author_numba_integer_fix)
 
 
 class AuthorCheckoutPortabilityChecks(unittest.TestCase):
+    def test_numba_scalar_fix_keeps_bartolo_choice_dtype_and_is_idempotent(self):
+        original = """@jit(nopython=True)
+def _compute_loglik(choice_probs, c):
+    if isinstance(c, (int, np.integer, np.uint8, np.int32)): # c is single choice
+        return protected_log(choice_probs[c])
+    return np.sum(protected_log(choice_probs) * c)
+"""
+        patched = author_numba_integer_fix(original)
+        self.assertEqual(patched, author_numba_integer_fix(patched))
+        self.assertEqual(patched.count("np.int64"), 1)
+        self.assertNotIn("np.integer", patched)
+        self.assertIn("np.uint8, np.int32", patched)
+        self.assertTrue(isinstance(np.int64(1), (int, np.int64, np.uint8, np.int32)))
+        self.assertFalse(isinstance(np.array([0, 1]), (int, np.int64, np.uint8, np.int32)))
+        with self.assertRaises(ValueError):
+            author_numba_integer_fix(original + original)
+
     def test_rerunning_setup_does_not_duplicate_cpu_patch(self):
         original = "    if best_device:\n        config['device'] = 'cuda'\n"
         once = author_cpu_inference_fix(original)
