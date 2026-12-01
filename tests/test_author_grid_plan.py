@@ -1,12 +1,15 @@
 """Prevent reduced training settings from being mistaken for paper settings."""
 
+from itertools import product
 from math import prod
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from collect_author_fig1e import REQUIRED_FIG1E_FAMILIES, missing_fig1e_summaries
 from run_author_monkey_grid import FAMILIES, jobs, selected_jobs
 from train_author_fig1e_pilot import pilot_model
 
@@ -22,15 +25,36 @@ class OriginalPaperGridChecks(unittest.TestCase):
                     self.assertEqual(config["behav_data_spec"]["block_truncation"], (10, 70))
                     self.assertEqual(config["behav_data_spec"]["animal_name"], monkey)
 
-    def test_all_required_plot_configs_including_diagonal_readout(self):
+    def test_published_panels_have_separate_config_requirements(self):
         n_configs = {family: sum(prod(len(v) for v in ranges.values())
                                  for _, ranges in jobs("V", family)) for family in FAMILIES}
         self.assertEqual(n_configs, {"fig1e_rnn": 21, "fig1e_cognitive": 8,
                                      "fig1f_diagonal_gru": 1})
+        self.assertEqual(REQUIRED_FIG1E_FAMILIES, ("fig1e_rnn", "fig1e_cognitive"))
+        self.assertEqual(2 * sum(n_configs[f] for f in REQUIRED_FIG1E_FAMILIES), 58)
         special, grid = jobs("V", "fig1f_diagonal_gru")[0]
         self.assertEqual(grid["l1_weight"], [0.0001])
         self.assertEqual(grid["readout_FC"], [False])
         self.assertEqual(grid["hidden_dim"], [2])
+
+    def test_fig1e_collector_accepts_58_summaries_without_diagonal_fig1f_grid(self):
+        def fake_vary_config(config, ranges, mode):
+            self.assertEqual(mode, "combinatorial")
+            for values in product(*ranges.values()):
+                identifier = ".".join(f"{key}-{value}" for key, value in zip(ranges, values))
+                yield {"model_path": Path(config["exp_folder"]) / identifier}
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            expected, missing = missing_fig1e_summaries(root, fake_vary_config)
+            self.assertEqual((expected, len(missing)), (58, 58))
+            for name in missing:
+                path = Path(name)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            self.assertEqual(missing_fig1e_summaries(root, fake_vary_config), (58, []))
+            Path(missing[0]).unlink()
+            self.assertEqual(missing_fig1e_summaries(root, fake_vary_config), (58, [missing[0]]))
 
     def test_cognitive_base_is_the_authors_separate_prl_config(self):
         cog, _ = jobs("V", "fig1e_cognitive")[0]

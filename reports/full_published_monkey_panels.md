@@ -204,8 +204,12 @@ python scripts/run_author_monkey_grid.py --author ../tinyRNN --monkey W --family
 MPLBACKEND=Agg python scripts/collect_author_fig1e.py --author ../tinyRNN
 ```
 
-The collector refuses to label a partial grid as Fig. 1e. It uses the
-authors' 10×9-fold selection, subject averaging, and plot routine, writing
+The collector checks the **58 configurations required for Fig. 1e** (29 per
+monkey). The two extra diagonal-readout configurations belong to Fig. 1f,
+whose published trace was already recreated from the authors' two specified
+folds; completing their entire 540-fit grid is unnecessary for this panel.
+The collector refuses to label a partial Fig. 1e grid as complete. It uses
+the authors' 10×9-fold selection, subject averaging, and plot routine, writing
 `results/paper-author-runs/figures/exp_monkey/fig1e_monkey_nll.pdf` and
 machine-readable CSVs under `results/paper-author-runs/analysis/exp_monkey/`.
 
@@ -242,6 +246,8 @@ unpublished checkpoint weights.
 On this runtime, the user's Mac fits have not been rerun. The user uploaded
 the two selected Fig. 1f models and the complete V one-unit SGRU grid.
 The Fig. 1f 40-point PDF paths and Fig. 3c's embedded coloured trajectories
-have been independently checked against the published PDF. **The full Fig. 1e
-grid has not been run.** Do not label the partial one-unit results as the
-published two-monkey model comparison.
+have been independently checked against the published PDF. The latest Mac
+collector reports that all 58 Fig. 1e summaries exist, but stopped because
+an earlier version incorrectly required the separate Fig. 1f diagonal grids.
+The corrected collector still needs to be run on the Mac; its Fig. 1e
+numeric results have not yet been reviewed against the published panel.

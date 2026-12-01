@@ -1,8 +1,9 @@
 """Collect and plot authors' exact two-monkey Fig. 1e (left) training grid.
 
-Requires *all* model configurations from run_author_monkey_grid.py for both
-monkeys. Calls the original authors' model selection, group averaging, and
-plotting routines. A partial training grid is rejected, not called a panel.
+Requires the Fig. 1e RNN and cognitive configurations for both monkeys.
+The separate diagonal-readout GRUs used to draw Fig. 1f are not required.
+Calls the original authors' model selection, group averaging, and plotting
+routines. A partial Fig. 1e grid is rejected, not called a panel.
 """
 
 import argparse
@@ -10,7 +11,25 @@ import os
 from pathlib import Path
 import sys
 
-from run_author_monkey_grid import FAMILIES, check_author_repo, jobs
+from run_author_monkey_grid import check_author_repo, jobs
+
+
+REQUIRED_FIG1E_FAMILIES = ("fig1e_rnn", "fig1e_cognitive")
+
+
+def missing_fig1e_summaries(model_save_path: Path, vary_config) -> tuple[int, list[str]]:
+    """Check only model families plotted in Fig. 1e, for both monkeys."""
+    missing = []
+    expected_count = 0
+    for who in ("V", "W"):
+        for family in REQUIRED_FIG1E_FAMILIES:
+            for config, ranges in jobs(who, family):
+                for option in vary_config(config, ranges, mode="combinatorial"):
+                    expected_count += 1
+                    path = model_save_path / option["model_path"] / "allfold_summary.pkl"
+                    if not path.is_file():
+                        missing.append(str(path))
+    return expected_count, missing
 
 
 def main() -> None:
@@ -28,16 +47,9 @@ def main() -> None:
     from path_settings import MODEL_SAVE_PATH, ANA_SAVE_PATH, FIG_PATH
     from training_experiments.config_control import vary_config
 
-    missing = []
-    for who in ("V", "W"):
-        for family in FAMILIES:
-            for config, ranges in jobs(who, family):
-                for option in vary_config(config, ranges, mode="combinatorial"):
-                    path = MODEL_SAVE_PATH / option["model_path"] / "allfold_summary.pkl"
-                    if not path.is_file():
-                        missing.append(str(path))
+    expected_count, missing = missing_fig1e_summaries(MODEL_SAVE_PATH, vary_config)
     if missing:
-        print(f"Training incomplete: {len(missing)} of 60 configurations missing. First missing files:")
+        print(f"Fig. 1e training incomplete: {len(missing)} of {expected_count} configurations missing. First missing files:")
         for path in missing[:10]:
             print("  ", path)
         raise SystemExit(2)
