@@ -212,6 +212,10 @@ The collector refuses to label a partial Fig. 1e grid as complete. It uses
 the authors' 10×9-fold selection, subject averaging, and plot routine, writing
 `results/paper-author-runs/figures/exp_monkey/fig1e_monkey_nll.pdf` and
 machine-readable CSVs under `results/paper-author-runs/analysis/exp_monkey/`.
+The authors' `plotting_monkey.py` replaces its original Fig. 1e style map
+later during import with a smaller map for a different plot. The collector
+supplies the original Fig. 1e labels, colours and marker sizes explicitly to
+their plot function; this affects only presentation, not fitted values.
 
 The **ten** one-unit phase-portrait candidates can also be regenerated after
 the full grid if you have not already produced them from the complete
@@ -247,7 +251,8 @@ On this runtime, the user's Mac fits have not been rerun. The user uploaded
 the two selected Fig. 1f models and the complete V one-unit SGRU grid.
 The Fig. 1f 40-point PDF paths and Fig. 3c's embedded coloured trajectories
 have been independently checked against the published PDF. The latest Mac
-collector reports that all 58 Fig. 1e summaries exist, but stopped because
-an earlier version incorrectly required the separate Fig. 1f diagonal grids.
-The corrected collector still needs to be run on the Mac; its Fig. 1e
-numeric results have not yet been reviewed against the published panel.
+collector reports that all 58 Fig. 1e summaries exist. Two successive
+collector-only issues, an extra Fig. 1f completion check and an overwritten
+author plotting style map, have been corrected in this branch. The corrected
+collector still needs to finish on the Mac; its Fig. 1e numeric results have
+not yet been reviewed against the published panel.

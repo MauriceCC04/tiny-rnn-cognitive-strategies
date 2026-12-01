@@ -5,11 +5,13 @@ from math import prod
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from collect_author_fig1e import REQUIRED_FIG1E_FAMILIES, missing_fig1e_summaries
+from collect_author_fig1e import (FIG1E_COG_TYPES, REQUIRED_FIG1E_FAMILIES,
+                                  fig1e_plot_styles, missing_fig1e_summaries)
 from run_author_monkey_grid import FAMILIES, jobs, selected_jobs
 from train_author_fig1e_pilot import pilot_model
 
@@ -55,6 +57,24 @@ class OriginalPaperGridChecks(unittest.TestCase):
             self.assertEqual(missing_fig1e_summaries(root, fake_vary_config), (58, []))
             Path(missing[0]).unlink()
             self.assertEqual(missing_fig1e_summaries(root, fake_vary_config), (58, [missing[0]]))
+
+    def test_fig1e_styles_survive_authors_later_plot_style_reassignment(self):
+        # Mimic the end of plotting_monkey.py after its Fig. 1e style map is
+        # overwritten by the smaller data-proportion plotting style map.
+        plot = SimpleNamespace(
+            ModelCurve=lambda *values: SimpleNamespace(
+                name=values[0], label=values[1], color=values[2],
+                marker=values[4], markersize=values[5]),
+            GRU_color="C0", LS_color="C1", MF_color="C4",
+            curve_alpha=.9, dot_alpha=.9,
+            model_curve_setting={"GRU": object(), "MB0": object()},
+        )
+        styles = fig1e_plot_styles(plot)
+        self.assertEqual(set(styles), {"GRU+SGRU", *FIG1E_COG_TYPES})
+        self.assertEqual((styles["GRU+SGRU"].name, styles["GRU+SGRU"].markersize),
+                         ("GRU", 5))
+        self.assertEqual((styles["MF0sp"].label, styles["MF0sp"].markersize),
+                         ("MF", 10))
 
     def test_cognitive_base_is_the_authors_separate_prl_config(self):
         cog, _ = jobs("V", "fig1e_cognitive")[0]
