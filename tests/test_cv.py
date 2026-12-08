@@ -93,6 +93,9 @@ class EnsembleChecks(unittest.TestCase):
                 self.assertTrue(torch.allclose(ens(a, r)[2], ens.member(2)(a, r)))
 
     def test_members_train_independently(self):
+        # Fixed data: with some random draws member 1's best validation epoch is
+        # epoch 0, so both fits return the untrained snapshot and look identical.
+        torch.manual_seed(0)
         a = torch.randint(0, 2, (6, 10))
         r = torch.randint(0, 2, (6, 10))
         train = np.array([[1, 1, 0, 0, 0, 0], [0, 0, 0, 1, 1, 0]], dtype=bool)

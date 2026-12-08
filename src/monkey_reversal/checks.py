@@ -227,17 +227,32 @@ def closed_loop(data_dir: Path, cv: Path, out_png: Path, rollouts=200, seed=3):
 
 # ------------------------------------------------------------------ 5. seeds
 def seeds(cv1: Path, cv3: Path):
+    """Compare 1 vs 3 seeds per inner round for the GRUs that were rerun.
+
+    The 3-seed rerun covers gru1 and gru2 (the selected dimensionality); the
+    question is whether more restarts change held-out NLL or the gru2 > gru1 gap.
+    """
     out = {}
     for m in MONKEYS:
-        res3 = {n: load(cv3, m, n) for n in GRUS}
-        if not all(res3.values()):
+        names = [n for n in GRUS if load(cv3, m, n)]
+        if not names:
             continue
-        res1 = {n: load(cv1, m, n) for n in GRUS}
-        out[m] = {"test_nll_1_seed": {n: res1[n]["test_nll"] for n in GRUS},
-                  "test_nll_3_seeds": {n: res3[n]["test_nll"] for n in GRUS},
-                  "d_star_1_seed": dimensionality(res1)["d_star"],
-                  "d_star_3_seeds": dimensionality(res3)["d_star"],
-                  "p_values_3_seeds": dimensionality(res3)["paired_t_pvalues"]}
+        r1 = {n: load(cv1, m, n) for n in names}
+        r3 = {n: load(cv3, m, n) for n in names}
+        row = {"models": names,
+               "test_nll_1_seed": {n: r1[n]["test_nll"] for n in names},
+               "test_nll_3_seeds": {n: r3[n]["test_nll"] for n in names},
+               "diff_3_minus_1": {}}
+        for n in names:
+            d, p = paired(r3[n]["test_nll_per_fold"], r1[n]["test_nll_per_fold"])
+            row["diff_3_minus_1"][n] = {"mean": d, "p": p}
+        if {"gru1", "gru2"} <= set(names):
+            d, p = paired(r3["gru2"]["test_nll_per_fold"], r3["gru1"]["test_nll_per_fold"])
+            row["gru2_minus_gru1_3_seeds"] = {"mean": d, "p": p}
+        if set(GRUS) <= set(names):
+            row["d_star_1_seed"] = dimensionality(r1)["d_star"]
+            row["d_star_3_seeds"] = dimensionality(r3)["d_star"]
+        out[m] = row
     return out
 
 
@@ -288,10 +303,16 @@ def main():
                  f"{v['trials_10_to_20']:.3f}")
     L += ["", "## 5. Seeds per inner round (GRUs)", ""]
     for m, v in result["seeds"].items():
-        L.append(f"- Monkey {m}: d* = {v['d_star_1_seed']} with 1 seed, "
-                 f"{v['d_star_3_seeds']} with 3 seeds. NLL (1 seed → 3 seeds): "
-                 + ", ".join(f"{n} {v['test_nll_1_seed'][n]:.4f}→{v['test_nll_3_seeds'][n]:.4f}"
-                             for n in GRUS))
+        parts = [f"{n} {v['test_nll_1_seed'][n]:.4f} → {v['test_nll_3_seeds'][n]:.4f} "
+                 f"(paired diff {v['diff_3_minus_1'][n]['mean']:+.4f}, p = {v['diff_3_minus_1'][n]['p']:.2f})"
+                 for n in v["models"]]
+        line = f"- Monkey {m}, held-out NLL 1 seed → 3 seeds: " + "; ".join(parts) + "."
+        if "gru2_minus_gru1_3_seeds" in v:
+            g = v["gru2_minus_gru1_3_seeds"]
+            line += f" With 3 seeds, gru2 − gru1 = {g['mean']:+.4f} (p = {g['p']:.3f})."
+        if "d_star_3_seeds" in v:
+            line += f" d* = {v['d_star_1_seed']} (1 seed), {v['d_star_3_seeds']} (3 seeds)."
+        L.append(line)
     if not result["seeds"]:
         L.append("- Not available yet (run cv with --seeds 3 --output results/cv-seeds3).")
     (args.output / "checks.md").write_text("\n".join(L) + "\n")

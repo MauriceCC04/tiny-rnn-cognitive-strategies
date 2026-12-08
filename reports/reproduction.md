@@ -38,7 +38,8 @@ What differs or is uncertain:
   claim "better than all classical models" is only tested against these 6.
 * Our 3-unit GRU is numerically (not significantly) a little better than the
   2-unit one; the paper reports 2 units as best.
-* One seed per inner round and a fixed L1 coefficient (paper: 3 seeds and an
+* One seed per inner round in the main run (3-seed rerun of d = 1–2 in
+  `results/cv-seeds3`: no meaningful change) and a fixed L1 coefficient (paper: 3 seeds and an
   L1 search). Our Bayesian model's reward likelihood is our own choice.
 * The fold s.e.m. is large compared with the differences between GRU sizes,
   because folds of consecutive blocks differ in difficulty; paired tests
@@ -119,8 +120,13 @@ All numbers: `results/checks/checks.md` (`python -m monkey_reversal.checks`).
    would mix two different things; here there is no meaningful static bias in
    either block type.
 4. **Closed loop.** See Fig. 1f above.
-5. **Seeds.** See `checks.md` section 5 (3 seeds per inner round, as in the
-   paper).
+5. **Seeds.** Rerunning the 1- and 2-unit GRUs with 3 seeds per inner round
+   (as in the paper) changes held-out NLL by at most 0.0035 per trial, and no
+   change is significant at p < 0.05 (V: gru1 0.3970 → 0.3969, gru2 0.3815 →
+   0.3850; W: gru1 0.4530 → 0.4525, gru2 0.4452 → 0.4424, p = 0.05). The
+   2-unit GRU still beats the 1-unit GRU (V −0.012, p = 0.009; W −0.010,
+   p = 0.006). The 3- and 4-unit GRUs were not rerun (compute), so d* itself
+   was not re-estimated with 3 seeds. Details in `checks.md` section 5.
 
 ## Neuroscience context
 

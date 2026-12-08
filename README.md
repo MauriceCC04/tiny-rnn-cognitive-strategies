@@ -54,7 +54,7 @@ python -m monkey_reversal.cv --monkey V --synthetic mf1 --models mf1 bayes gru1 
     --output results/recovery/gen-mf1          # SYNTHETIC recovery test
 python -m monkey_reversal.cv --monkey V --synthetic bayes --models mf1 bayes gru1 \
     --output results/recovery/gen-bayes
-python -m monkey_reversal.cv --monkey V --seeds 3 --output results/cv-seeds3  # and W
+python -m monkey_reversal.cv --monkey V --seeds 3 --models gru1 gru2 --output results/cv-seeds3  # and W (what was run)
 python -m monkey_reversal.checks
 ```
 

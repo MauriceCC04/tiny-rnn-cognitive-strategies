@@ -52,4 +52,5 @@ Monkey W: blocks {'object (what)': 46, 'location (where)': 48}; P(choose A1) obj
 
 ## 5. Seeds per inner round (GRUs)
 
-- Not available yet (run cv with --seeds 3 --output results/cv-seeds3).
+- Monkey V, held-out NLL 1 seed → 3 seeds: gru1 0.3970 → 0.3969 (paired diff +0.0000, p = 0.98); gru2 0.3815 → 0.3850 (paired diff +0.0034, p = 0.24). With 3 seeds, gru2 − gru1 = -0.0124 (p = 0.009).
+- Monkey W, held-out NLL 1 seed → 3 seeds: gru1 0.4530 → 0.4525 (paired diff -0.0004, p = 0.80); gru2 0.4452 → 0.4424 (paired diff -0.0029, p = 0.05). With 3 seeds, gru2 − gru1 = -0.0103 (p = 0.006).
