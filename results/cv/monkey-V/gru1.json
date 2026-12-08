@@ -1,0 +1,119 @@
+{
+ "model": "gru1",
+ "label": "1-unit switching GRU",
+ "dimensions": 1,
+ "family": "rnn",
+ "parameter_count": 40,
+ "epochs_run": 19646,
+ "members_hitting_epoch_cap": 0,
+ "members": 90,
+ "folds": [
+  {
+   "outer_fold": 0,
+   "inner_validation_fold": 7,
+   "seed": 0,
+   "best_epoch": 4413,
+   "train_nll": 0.37954893434107967,
+   "validation_nll": 0.43897002377783345
+  },
+  {
+   "outer_fold": 1,
+   "inner_validation_fold": 7,
+   "seed": 0,
+   "best_epoch": 9368,
+   "train_nll": 0.3803536140386999,
+   "validation_nll": 0.43799043214967515
+  },
+  {
+   "outer_fold": 2,
+   "inner_validation_fold": 7,
+   "seed": 0,
+   "best_epoch": 7958,
+   "train_nll": 0.4042494034811322,
+   "validation_nll": 0.4351129302579633
+  },
+  {
+   "outer_fold": 3,
+   "inner_validation_fold": 5,
+   "seed": 0,
+   "best_epoch": 9414,
+   "train_nll": 0.40911647021927827,
+   "validation_nll": 0.272674097917496
+  },
+  {
+   "outer_fold": 4,
+   "inner_validation_fold": 5,
+   "seed": 0,
+   "best_epoch": 9060,
+   "train_nll": 0.4143903868375202,
+   "validation_nll": 0.272875758760085
+  },
+  {
+   "outer_fold": 5,
+   "inner_validation_fold": 3,
+   "seed": 0,
+   "best_epoch": 6839,
+   "train_nll": 0.40730609133662077,
+   "validation_nll": 0.38986578172402486
+  },
+  {
+   "outer_fold": 6,
+   "inner_validation_fold": 8,
+   "seed": 0,
+   "best_epoch": 5800,
+   "train_nll": 0.37819210840661255,
+   "validation_nll": 0.4374231772890452
+  },
+  {
+   "outer_fold": 7,
+   "inner_validation_fold": 3,
+   "seed": 0,
+   "best_epoch": 6541,
+   "train_nll": 0.38853916849169184,
+   "validation_nll": 0.39101857455214634
+  },
+  {
+   "outer_fold": 8,
+   "inner_validation_fold": 5,
+   "seed": 0,
+   "best_epoch": 5721,
+   "train_nll": 0.4036960504297959,
+   "validation_nll": 0.27354899913258124
+  },
+  {
+   "outer_fold": 9,
+   "inner_validation_fold": 5,
+   "seed": 0,
+   "best_epoch": 6108,
+   "train_nll": 0.40399105065153446,
+   "validation_nll": 0.27038909782957204
+  }
+ ],
+ "test_nll": 0.396950345110753,
+ "test_nll_per_fold": [
+  0.45867354889788914,
+  0.4522327744638007,
+  0.2674685991061633,
+  0.39101958660653635,
+  0.35084811534409677,
+  0.27251860042776,
+  0.4803458840659601,
+  0.4414901507887804,
+  0.44095402433687303,
+  0.43494559438281205
+ ],
+ "test_nll_sem": 0.024392570034786884,
+ "test_trials_per_fold": [
+  600,
+  600,
+  600,
+  600,
+  600,
+  600,
+  540,
+  540,
+  540,
+  540
+ ],
+ "seconds": 3183.6
+}

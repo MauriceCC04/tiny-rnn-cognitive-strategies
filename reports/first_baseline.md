@@ -1,3 +1,5 @@
+> **Historical note (superseded).** This records the very first single-split Q-learning run, before the GRUs were trained and before nested cross-validation. Its numbers are not the project's results: see [`reproduction.md`](reproduction.md) and `results/figures/summary.md`. The `results/monkey-v-baseline` directory it mentions was never committed.
+
 # First real-data check: monkey V
 
 Command, run with the project's dependencies available:

@@ -28,8 +28,8 @@ def score(model: ChoiceGRU, blocks: list[TrialBlock]) -> dict[str, float]:
 
 
 def fit_gru(train: list[TrialBlock], validation: list[TrialBlock],
-            units: int, switching: bool, seed: int = 0, epochs: int = 400,
-            patience: int = 60, lr: float = 0.005,
+            units: int, switching: bool, seed: int = 0, epochs: int = 20000,
+            patience: int = 200, lr: float = 0.005,
             l1_weight: float = 1e-5) -> tuple[ChoiceGRU, dict]:
     if epochs < 1 or patience < 1:
         raise ValueError("epochs and patience must be positive")
