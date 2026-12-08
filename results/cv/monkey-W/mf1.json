@@ -1,0 +1,145 @@
+{
+ "model": "mf1",
+ "label": "Model-free RL (d=1)",
+ "dimensions": 1,
+ "family": "model-free",
+ "folds": [
+  {
+   "outer_fold": 0,
+   "inner_validation_fold": 2,
+   "seed": 0,
+   "params": [
+    0.27756370708379347,
+    1.6747743822946126
+   ],
+   "train_nll": 0.4734791088411042,
+   "validation_nll": 0.44275248375090426
+  },
+  {
+   "outer_fold": 1,
+   "inner_validation_fold": 2,
+   "seed": 0,
+   "params": [
+    0.28977582316963196,
+    1.645409382859762
+   ],
+   "train_nll": 0.4769829115451255,
+   "validation_nll": 0.4427452328547088
+  },
+  {
+   "outer_fold": 2,
+   "inner_validation_fold": 6,
+   "seed": 0,
+   "params": [
+    0.2778242129296351,
+    1.7242424765550204
+   ],
+   "train_nll": 0.46040316923475894,
+   "validation_nll": 0.5267542069096847
+  },
+  {
+   "outer_fold": 3,
+   "inner_validation_fold": 2,
+   "seed": 0,
+   "params": [
+    0.2715417532177443,
+    1.6665477885131088
+   ],
+   "train_nll": 0.47680134359486714,
+   "validation_nll": 0.44301079687898826
+  },
+  {
+   "outer_fold": 4,
+   "inner_validation_fold": 2,
+   "seed": 0,
+   "params": [
+    0.2894258608666044,
+    1.7370138935735033
+   ],
+   "train_nll": 0.4574998189959142,
+   "validation_nll": 0.4423067147349026
+  },
+  {
+   "outer_fold": 5,
+   "inner_validation_fold": 2,
+   "seed": 0,
+   "params": [
+    0.26816785358716416,
+    1.742332141993222
+   ],
+   "train_nll": 0.4617941923155605,
+   "validation_nll": 0.4426846625213009
+  },
+  {
+   "outer_fold": 6,
+   "inner_validation_fold": 2,
+   "seed": 0,
+   "params": [
+    0.27783378156153166,
+    1.7241625938316185
+   ],
+   "train_nll": 0.4604031694995196,
+   "validation_nll": 0.4424810273573412
+  },
+  {
+   "outer_fold": 7,
+   "inner_validation_fold": 2,
+   "seed": 0,
+   "params": [
+    0.2729249274145522,
+    1.7370639010119466
+   ],
+   "train_nll": 0.4654966945637059,
+   "validation_nll": 0.4425613315519008
+  },
+  {
+   "outer_fold": 8,
+   "inner_validation_fold": 2,
+   "seed": 0,
+   "params": [
+    0.26998378655578326,
+    1.6999858507445054
+   ],
+   "train_nll": 0.47148280744843296,
+   "validation_nll": 0.4428056458160153
+  },
+  {
+   "outer_fold": 9,
+   "inner_validation_fold": 2,
+   "seed": 0,
+   "params": [
+    0.2789109694510476,
+    1.7283504462424317
+   ],
+   "train_nll": 0.4630500047575523,
+   "validation_nll": 0.4424482411275543
+  }
+ ],
+ "test_nll": 0.4661794985739816,
+ "test_nll_per_fold": [
+  0.4235779802903632,
+  0.398859414502114,
+  0.44248099181828043,
+  0.3997139028253891,
+  0.5527505060998125,
+  0.5157914330301391,
+  0.5267531798200432,
+  0.4845392641045598,
+  0.4347395477551288,
+  0.5048205104784068
+ ],
+ "test_nll_sem": 0.017550082688858548,
+ "test_trials_per_fold": [
+  600,
+  600,
+  600,
+  600,
+  540,
+  540,
+  540,
+  540,
+  540,
+  540
+ ],
+ "seconds": 13.5
+}

@@ -22,8 +22,8 @@ def main() -> None:
                         default=["q", "gru1", "gru2"])
     parser.add_argument("--output", type=Path, default=Path("results/monkey-v"))
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--epochs", type=int, default=400)
-    parser.add_argument("--patience", type=int, default=60)
+    parser.add_argument("--epochs", type=int, default=20000)
+    parser.add_argument("--patience", type=int, default=200)
     parser.add_argument("--simulation-rollouts", type=int, default=200)
     args = parser.parse_args()
     if not args.demo and args.data_dir is None:
