@@ -31,7 +31,7 @@ from .simulate import simulate_choices
 
 MONKEYS = ("V", "W")
 GRUS = ("gru1", "gru2", "gru3", "gru4")
-COGNITIVE = ("mf1", "bayes", "mf2")
+COGNITIVE = ("mf1", "bayes", "mf2", "mfp")
 COLORS = {"rnn": "#1f1f1f", "model-free": "#d08c2c", "bayes": "#4f8f4a"}
 INPUT_COLORS = {(0, 0): "#95b9df", (0, 1): "#205795",
                 (1, 0): "#e6a3a0", (1, 1): "#a43132"}
@@ -116,13 +116,14 @@ def fig1e(res, path: Path):
         e = [sem(per_fold(n)) for n in GRUS]
         ax.errorbar(ds, y, e, color=COLORS["rnn"], marker="o", capsize=3,
                     label="GRU (RNN)", zorder=3)
-        for name, marker, dx in (("mf1", "s", -0.08), ("mf2", "s", 0.0),
-                                 ("bayes", "^", 0.08)):
+        for name, marker, dx in (("mf1", "s", -0.08), ("mf2", "s", -0.08),
+                                 ("mfp", "D", 0.08), ("bayes", "^", 0.08)):
             fam = res[MONKEYS[0]][name]["family"]
             d = res[MONKEYS[0]][name]["dimensions"]
-            ax.errorbar(d + dx, pooled(name), sem(per_fold(name)), color=COLORS[fam],
-                        marker=marker, capsize=3, linestyle="none",
+            ax.errorbar(d + dx, pooled(name), sem(per_fold(name)),
+                        color="#7a4fa0" if name == "mfp" else COLORS[fam], marker=marker, capsize=3, linestyle="none",
                         label={"mf1": "Model-free RL", "mf2": None,
+                               "mfp": "Model-free RL + bias + persev.",
                                "bayes": "Bayesian inference"}[name])
         ax.set_xticks(ds)
         ax.set_xlabel("No. of dynamical variables (d)")
@@ -289,8 +290,8 @@ def write_summary(res, traces, out: Path):
              "| Model | d | Params | Monkey V | Monkey W |", "|---|---|---|---|---|"]
     for name in COGNITIVE + GRUS:
         r = res["V"][name]
-        n_params = r.get("parameter_count",
-                         len(cognitive.SPECS[name].bounds) if name in COGNITIVE else "")
+        n_params = (len(cognitive.SPECS[name].params) if name in COGNITIVE
+                    else r.get("parameter_count", ""))
         cells = [f"{res[m][name]['test_nll']:.4f} ± {res[m][name]['test_nll_sem']:.4f}"
                  for m in MONKEYS]
         lines.append(f"| {r['label']} | {r['dimensions']} | {n_params} | "

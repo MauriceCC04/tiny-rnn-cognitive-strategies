@@ -7,6 +7,7 @@ Held-out NLL per trial (trial-weighted over 10 outer folds) ± s.e.m. across fol
 | Model-free RL (d=1) | 1 | 2 | 0.4013 ± 0.0243 | 0.4662 ± 0.0176 |
 | Bayesian inference (d=1) | 1 | 3 | 0.4721 ± 0.0282 | 0.5546 ± 0.0102 |
 | Q-learning (d=2) | 2 | 2 | 0.4302 ± 0.0251 | 0.5144 ± 0.0124 |
+| Model-free RL + bias + perseveration (d=2) | 2 | 5 | 0.3937 ± 0.0250 | 0.4620 ± 0.0181 |
 | 1-unit switching GRU | 1 | 40 | 0.3970 ± 0.0244 | 0.4530 ± 0.0183 |
 | 2-unit vanilla GRU | 2 | 48 | 0.3815 ± 0.0237 | 0.4452 ± 0.0174 |
 | 3-unit vanilla GRU | 3 | 80 | 0.3792 ± 0.0240 | 0.4435 ± 0.0184 |
@@ -15,14 +16,14 @@ Held-out NLL per trial (trial-weighted over 10 outer folds) ± s.e.m. across fol
 ## Monkey V
 
 - Estimated dimensionality d* (paper's rule, paired t-tests over outer folds): **2**
-- 2-unit GRU vs classical models (paired t-test over folds): mf1_minus_gru2: Δ=+0.0203, p=0.0019; bayes_minus_gru2: Δ=+0.0920, p=9.65e-05; mf2_minus_gru2: Δ=+0.0493, p=0.00031
+- 2-unit GRU vs classical models (paired t-test over folds): mf1_minus_gru2: Δ=+0.0203, p=0.0019; bayes_minus_gru2: Δ=+0.0920, p=9.65e-05; mf2_minus_gru2: Δ=+0.0493, p=0.00031; mfp_minus_gru2: Δ=+0.0128, p=0.0474
 - GRU p-values: gru1_vs_gru2 p=0.000487, gru1_vs_gru3 p=0.000162, gru1_vs_gru4 p=0.00945, gru2_vs_gru3 p=0.157, gru2_vs_gru4 p=0.578, gru3_vs_gru4 p=0.306
 - Inner models that hit the epoch cap without early stopping: {'gru1': '0/90', 'gru2': '0/90', 'gru3': '0/90', 'gru4': '0/90'}
 
 ## Monkey W
 
 - Estimated dimensionality d* (paper's rule, paired t-tests over outer folds): **2**
-- 2-unit GRU vs classical models (paired t-test over folds): mf1_minus_gru2: Δ=+0.0207, p=0.00189; bayes_minus_gru2: Δ=+0.1079, p=1.34e-05; mf2_minus_gru2: Δ=+0.0683, p=2.52e-06
+- 2-unit GRU vs classical models (paired t-test over folds): mf1_minus_gru2: Δ=+0.0207, p=0.00189; bayes_minus_gru2: Δ=+0.1079, p=1.34e-05; mf2_minus_gru2: Δ=+0.0683, p=2.52e-06; mfp_minus_gru2: Δ=+0.0166, p=0.00911
 - GRU p-values: gru1_vs_gru2 p=0.0267, gru1_vs_gru3 p=0.0325, gru1_vs_gru4 p=0.928, gru2_vs_gru3 p=0.501, gru2_vs_gru4 p=0.43, gru3_vs_gru4 p=0.35
 - Inner models that hit the epoch cap without early stopping: {'gru1': '0/90', 'gru2': '0/90', 'gru3': '0/90', 'gru4': '0/90'}
 

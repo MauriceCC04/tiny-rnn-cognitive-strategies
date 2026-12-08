@@ -40,7 +40,9 @@ class CognitiveChecks(unittest.TestCase):
 
     def test_prediction_is_causal(self):
         for name, params in (("mf1", (0.3, 2)), ("mf2", (0.3, 2)),
-                             ("bayes", (3, 0.05, 0.7))):
+                             ("bayes", (3, 0.05, 0.7)), ("mf1b", (0.3, 2, 0.2)),
+                             ("bayesb", (3, 0.05, 0.7, 0.2)),
+                             ("mfp", (0.3, 2, 0.2, 0.5, 0.8))):
             a2, r2 = self.actions.copy(), self.rewards.copy()
             r2[:, 10] = 1 - r2[:, 10]  # (flipping action+reward is a no-op for Bayes)
             l1 = cognitive.logits(name, params, self.actions, self.rewards)
@@ -48,8 +50,23 @@ class CognitiveChecks(unittest.TestCase):
             np.testing.assert_allclose(l1[:, :11], l2[:, :11])
             self.assertFalse(np.allclose(l1[:, 11], l2[:, 11]))
 
+    def test_simulation_follows_the_task(self):
+        rng = np.random.default_rng(0)
+        acts, rews = cognitive.simulate("mf1", (0.4, 5.0), np.zeros(400, int),
+                                        np.full(400, 30), 60, rng)
+        self.assertEqual(acts.shape, (400, 60))
+        # A learner should mostly pick the better option late in each phase.
+        self.assertGreater((acts[:, 20:30] == 0).mean(), 0.6)
+        self.assertGreater((acts[:, 50:60] == 1).mean(), 0.6)
+        better = np.where(np.arange(60) < 30, 0, 1)
+        hit = rews[acts == better].mean()
+        miss = rews[acts != better].mean()
+        self.assertAlmostEqual(hit, 0.7, delta=0.05)
+        self.assertAlmostEqual(miss, 0.3, delta=0.05)
+
     def test_phase_curve_matches_trial_update(self):
-        for name, params in (("mf1", (0.3, 2.0)), ("bayes", (3.0, 0.05, 0.7))):
+        for name, params in (("mf1", (0.3, 2.0)), ("bayes", (3.0, 0.05, 0.7)),
+                             ("mf1b", (0.3, 2.0, 0.3)), ("bayesb", (3.0, 0.05, 0.7, 0.3))):
             L = cognitive.logits(name, params, self.actions, self.rewards)
             for t in range(3):
                 a, r = int(self.actions[0, t]), int(self.rewards[0, t])
